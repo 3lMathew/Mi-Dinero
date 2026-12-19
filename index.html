@@ -140,24 +140,41 @@ html[data-theme="light"] .btn.primary{color:#fff}
 .fund-head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:4px 2px 14px}
 .fund-head h2{margin:0;font-size:1.18rem;letter-spacing:-.02em}
 .fund-head p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
-.fund-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:18px}
+.fund-grid{display:grid;gap:18px}
+.fund-grid.count-1{grid-template-columns:1fr}
+.fund-grid.count-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fund-grid.count-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fund-grid.count-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fund-grid.count-many{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .fund-card{
+  --fund-accent:var(--accent);
   position:relative;overflow:hidden;text-align:left;border:1px solid var(--border-strong);border-radius:26px;
   min-height:218px;padding:24px;color:var(--text);box-shadow:var(--shadow);isolation:isolate;
+  background:
+    radial-gradient(420px 240px at 92% -18%,color-mix(in srgb,var(--fund-accent) 34%,transparent),transparent 64%),
+    linear-gradient(140deg,color-mix(in srgb,var(--fund-accent) 21%,var(--panel2)) 0%,var(--panel) 56%,color-mix(in srgb,var(--fund-accent) 11%,var(--bg2)) 100%);
   transition:transform .22s,box-shadow .22s,border-color .22s;will-change:transform;
 }
-.fund-card:nth-child(odd){background:var(--card-a)}
-.fund-card:nth-child(even){background:var(--card-b);color:#f8ead7}
-html[data-theme="light"] .fund-card:nth-child(odd){color:#2c2118}
-.fund-card::before{content:"";position:absolute;inset:auto -12% -58% 38%;height:230px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 38%,transparent),transparent 68%);z-index:-1}
-.fund-card::after{content:"";position:absolute;width:310px;height:310px;border:1px solid color-mix(in srgb,var(--accent2) 28%,transparent);border-radius:50%;right:-150px;top:-190px;z-index:-1}
+.fund-card::before{content:"";position:absolute;inset:auto -12% -58% 38%;height:230px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--fund-accent) 36%,transparent),transparent 68%);z-index:-1}
+.fund-card::after{content:"";position:absolute;width:310px;height:310px;border:1px solid color-mix(in srgb,var(--fund-accent) 34%,transparent);border-radius:50%;right:-150px;top:-190px;z-index:-1}
 .fund-card:hover{transform:translateY(-3px)}
-.fund-card.selected{border-color:var(--accent);box-shadow:var(--glow)}
+.fund-card.selected{border-color:var(--fund-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--fund-accent) 68%,transparent),0 16px 38px color-mix(in srgb,var(--fund-accent) 24%,transparent)}
+.fund-grid.count-1 .fund-balance{font-size:clamp(2.6rem,5vw,3.6rem)}
+.fund-grid.count-3 .fund-card,.fund-grid.count-4 .fund-card,.fund-grid.count-many .fund-card{min-height:196px;padding:20px}
+.fund-grid.count-3 .fund-balance{font-size:clamp(1.75rem,2.7vw,2.35rem)}
+.fund-grid.count-4 .fund-balance,.fund-grid.count-many .fund-balance{font-size:clamp(1.5rem,2.1vw,2rem)}
+.fund-grid.count-3 .chip,.fund-grid.count-4 .chip,.fund-grid.count-many .chip{margin:20px 0 14px}
+.fund-grid.count-3 .fund-meta,.fund-grid.count-4 .fund-meta,.fund-grid.count-many .fund-meta{flex-wrap:wrap;row-gap:4px}
+.fund-grid.count-3 .fund-badge{font-size:.66rem;padding:4px 8px}
+.fund-grid.count-4 .fund-badge,.fund-grid.count-many .fund-badge{display:none}
+.fund-grid.count-4 .fund-card.selected .fund-badge,.fund-grid.count-many .fund-card.selected .fund-badge{display:inline-block;font-size:.62rem;padding:4px 7px;letter-spacing:.02em}
+.fund-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fund-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--fund-accent);margin-right:9px;box-shadow:0 0 0 3px color-mix(in srgb,var(--fund-accent) 24%,transparent);vertical-align:1px}
 .fund-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
 .fund-name{font-size:.86rem;letter-spacing:.16em;text-transform:uppercase;font-weight:800;opacity:.86}
-.fund-badge{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border:1px solid color-mix(in srgb,var(--accent) 65%,transparent);color:var(--accent2);border-radius:999px;padding:5px 9px;background:rgba(0,0,0,.18)}
-html[data-theme="light"] .fund-card:nth-child(odd) .fund-badge{color:#9a3d00;background:rgba(255,255,255,.45)}
-.chip{display:block;width:46px;height:34px;border-radius:8px;margin:28px 0 18px;background:linear-gradient(135deg,#f7c873,#b97a25);position:relative;box-shadow:inset 0 0 0 1px rgba(80,45,0,.35)}
+.fund-badge{font-size:.74rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;border:1px solid color-mix(in srgb,var(--fund-accent) 70%,transparent);color:var(--text);border-radius:999px;padding:5px 9px;background:color-mix(in srgb,var(--fund-accent) 16%,transparent);white-space:nowrap}
+.fund-card.selected .fund-badge{background:color-mix(in srgb,var(--fund-accent) 32%,transparent)}
+.chip{display:block;width:46px;height:34px;border-radius:8px;margin:28px 0 18px;background:linear-gradient(135deg,color-mix(in srgb,var(--fund-accent) 55%,#f7c873),color-mix(in srgb,var(--fund-accent) 72%,#7a4a12));position:relative;box-shadow:inset 0 0 0 1px rgba(80,45,0,.35)}
 .chip::before,.chip::after{content:"";position:absolute;background:rgba(90,50,0,.42)}
 .chip::before{left:0;right:0;top:50%;height:1px}
 .chip::after{top:0;bottom:0;left:50%;width:1px}
@@ -165,9 +182,7 @@ html[data-theme="light"] .fund-card:nth-child(odd) .fund-badge{color:#9a3d00;bac
 .fund-meta{display:flex;justify-content:space-between;gap:14px;align-items:end;margin-top:18px;color:inherit;opacity:.82;font-size:.9rem}
 .fund-delta{font-weight:800;font-variant-numeric:tabular-nums}
 .positive{color:var(--green)} .negative{color:var(--red)} .neutral{color:var(--muted)}
-.fund-card .positive{color:#74df9e}.fund-card .negative{color:#ff9a8d}
-html[data-theme="light"] .fund-card:nth-child(odd) .positive{color:#11733f}
-html[data-theme="light"] .fund-card:nth-child(odd) .negative{color:#b52d20}
+.fund-card .positive{color:var(--green)}.fund-card .negative{color:var(--red)}
 .todos-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 2px 20px;color:var(--muted)}
 .todos-row strong{color:var(--text)}
 .kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
@@ -283,6 +298,22 @@ html[data-theme="light"] .segmented button.active{color:#fff}
 .add-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
 .opening-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,220px);gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--border)}
 .opening-row:last-child{border-bottom:0}
+.fund-manage-list{display:grid;gap:12px;margin-bottom:18px}
+.fund-manage-row{border:1px solid var(--border);background:var(--panel2);border-radius:18px;padding:15px 16px;display:grid;gap:11px}
+.fund-manage-row.archived{opacity:.78;border-style:dashed}
+.fund-manage-top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.fund-manage-top .fund-swatch-dot{width:16px;height:16px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 4px color-mix(in srgb,var(--fund-accent) 22%,transparent);background:var(--fund-accent)}
+.fund-manage-top input[type="text"]{flex:1 1 170px;min-width:0;border:1px solid var(--border);background:var(--input);border-radius:12px;padding:10px 12px;font-weight:720}
+.fund-manage-meta{color:var(--muted);font-size:.87rem;line-height:1.5}
+.fund-manage-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fund-manage-actions .spacer{flex:1}
+.swatch-group{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatch-btn{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid transparent;padding:0;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--panel) 65%,transparent)}
+.swatch-btn.active{border-color:var(--text);transform:scale(1.1)}
+.fund-add-form{border:1px dashed var(--border-strong);border-radius:18px;padding:16px;background:color-mix(in srgb,var(--accent) 5%,var(--panel2))}
+.fund-add-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(150px,.7fr) auto;gap:12px;align-items:end}
+.archived-head{margin:18px 0 10px;font-weight:800}
+.segmented button:disabled{opacity:.42;cursor:not-allowed}
 .bottom-nav{display:none}
 .modal-backdrop{
   position:fixed;inset:0;background:rgba(8,5,3,.66);backdrop-filter:blur(8px);z-index:60;
@@ -349,6 +380,7 @@ body.privacy-on .amount-svg{filter:blur(4px)}
 .spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--track);border-top-color:var(--accent);margin:0 auto 14px;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (max-width:1120px){
+  .fund-grid.count-3,.fund-grid.count-4{grid-template-columns:repeat(2,minmax(0,1fr))}
   .app{grid-template-columns:218px minmax(0,1fr)}
   .kpi-grid,.insight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .grid-2{grid-template-columns:1fr}
@@ -369,10 +401,19 @@ body.privacy-on .amount-svg{filter:blur(4px)}
   .empty-state{grid-template-columns:1fr;padding:24px 20px}
   .banner{align-items:flex-start;flex-direction:column}
   .banner-actions{justify-content:flex-start}
-  .fund-grid{grid-template-columns:1fr;gap:13px}
+  .fund-grid,.fund-grid.count-1,.fund-grid.count-2{grid-template-columns:1fr;gap:13px}
+  .fund-grid.count-3,.fund-grid.count-4,.fund-grid.count-many{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
   .fund-card{min-height:178px;padding:20px;border-radius:23px}
+  .fund-grid.count-3 .fund-card,.fund-grid.count-4 .fund-card,.fund-grid.count-many .fund-card{min-height:158px;padding:16px;border-radius:20px}
+  .fund-grid.count-3 .fund-name,.fund-grid.count-4 .fund-name,.fund-grid.count-many .fund-name{font-size:.78rem;letter-spacing:.09em}
+  .fund-grid.count-3 .fund-badge,.fund-grid.count-4 .fund-badge,.fund-grid.count-many .fund-badge{display:none}
   .chip{margin:20px 0 14px}
+  .fund-grid.count-3 .chip,.fund-grid.count-4 .chip,.fund-grid.count-many .chip{width:36px;height:27px;margin:14px 0 11px}
   .fund-balance{display:block;font-size:2.45rem}
+  .fund-grid.count-1 .fund-balance{font-size:2.6rem}
+  .fund-grid.count-3 .fund-balance,.fund-grid.count-4 .fund-balance,.fund-grid.count-many .fund-balance{font-size:1.42rem}
+  .fund-grid.count-3 .fund-meta,.fund-grid.count-4 .fund-meta,.fund-grid.count-many .fund-meta{font-size:.8rem;margin-top:12px}
+  .fund-add-grid{grid-template-columns:1fr}
   .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .kpi{padding:15px;min-height:104px}
   .grid-equal,.settings-grid{grid-template-columns:1fr}
@@ -483,19 +524,15 @@ html[data-theme="elegante"] .kpi,html[data-theme="elegante"] .panel{
 }
 html[data-theme="elegante"] .kpi .value{font-family:var(--serif);font-size:clamp(1.8rem,2.8vw,2.4rem);font-weight:700}
 html[data-theme="elegante"] .fund-card{color:var(--text);border-color:var(--border)}
-html[data-theme="elegante"] .fund-card:nth-child(even){color:var(--text)}
 html[data-theme="elegante"] .fund-card::before{
   inset:auto -18% -72% 30%;height:260px;
-  background:radial-gradient(closest-side,rgba(114,134,160,.34),transparent 72%);
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--fund-accent) 34%,transparent),transparent 72%);
 }
-html[data-theme="elegante"] .fund-card:nth-child(even)::before{
-  background:radial-gradient(closest-side,rgba(217,154,43,.36),transparent 72%);
-}
-html[data-theme="elegante"] .fund-card::after{border-color:rgba(217,154,43,.35)}
+html[data-theme="elegante"] .fund-card::after{border-color:color-mix(in srgb,var(--fund-accent) 38%,transparent)}
 html[data-theme="elegante"] .fund-name{
   font-family:var(--serif);font-size:1.5rem;font-weight:600;letter-spacing:.01em;text-transform:none;opacity:1;
 }
-html[data-theme="elegante"] .fund-badge{color:#8a5c0d;background:rgba(255,250,240,.65);border-color:rgba(217,154,43,.6)}
+html[data-theme="elegante"] .fund-badge{color:var(--text);background:color-mix(in srgb,var(--fund-accent) 18%,rgba(255,250,240,.65));border-color:color-mix(in srgb,var(--fund-accent) 60%,transparent)}
 html[data-theme="elegante"] .fund-balance{font-family:var(--serif);font-weight:700;letter-spacing:.005em}
 html[data-theme="elegante"] .fund-card .positive{color:#2f7d4f}
 html[data-theme="elegante"] .fund-card .negative{color:#b84a3a}
@@ -591,10 +628,10 @@ html[data-theme="elegante"] .mov-icon.income{background:color-mix(in srgb,var(--
       <div id="emptyState"></div>
       <div class="fund-head">
         <div><h2>Tus fondos</h2><p>Elige una tarjeta para filtrar todo el panel.</p></div>
-        <span class="pill" id="selectedFundPill"></span>
+        <span style="display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:flex-end"><span class="pill" id="selectedFundPill"></span><button class="btn small ghost" type="button" data-goto="settings">Gestionar tarjetas</button></span>
       </div>
       <div class="fund-grid" id="fundCards"></div>
-      <div class="todos-row">
+      <div class="todos-row" id="todosRow">
         <span id="todosText"></span>
         <button class="btn small" id="todosBtn" type="button">Todos los fondos</button>
       </div>
@@ -751,8 +788,12 @@ html[data-theme="elegante"] .mov-icon.income{background:color-mix(in srgb,var(--
         <div class="inline-form"><button class="btn primary" id="saveOpeningBtn" type="button">Guardar saldos iniciales</button></div>
       </article>
 
+      <article class="panel" style="margin-bottom:18px">
+        <div class="panel-head"><div><h2>Fondos / tarjetas</h2><p class="hint">Ten solo las que necesites: una si te lo gestionas todo tú, dos como Mateo y Familia, o tres y cuatro si separas Trabajo, un proveedor u otro negocio. Cada tarjeta filtra el panel con su saldo y su mes. Cuando dejes de usar una, ciérrala con su fecha: su historial seguirá viéndose en los meses anteriores y dejará de aparecer después, sin mover ni borrar movimientos.</p></div></div>
+        <div id="manageFunds"></div>
+      </article>
+
       <div class="settings-grid">
-        <article class="panel"><div class="panel-head"><div><h2>Fondos</h2><p class="hint">Al renombrar se actualizan movimientos, saldos y objetivos.</p></div></div><div id="manageFunds"></div></article>
         <article class="panel"><div class="panel-head"><div><h2>Categorías</h2><p class="hint">Al renombrar se actualizan movimientos y presupuestos.</p></div></div><div id="manageCategories"></div></article>
         <article class="panel"><div class="panel-head"><div><h2>Fuentes de ingreso</h2><p class="hint">Al renombrar se actualizan los ingresos vinculados.</p></div></div><div id="manageSources"></div></article>
         <article class="panel">
@@ -821,6 +862,18 @@ html[data-theme="elegante"] .mov-icon.income{background:color-mix(in srgb,var(--
   </div>
 </div>
 
+<div class="modal-backdrop" id="fundCloseModal" role="dialog" aria-modal="true" aria-labelledby="fundCloseTitle">
+  <div class="modal" style="width:min(560px,100%)">
+    <div class="modal-head"><div><h2 id="fundCloseTitle">Cerrar / archivar tarjeta</h2><p id="fundCloseMessage"></p></div><button class="close-btn" type="button" data-close="fundCloseModal" aria-label="Cerrar">×</button></div>
+    <div class="field"><label for="fundCloseDate">Último día de uso de esta tarjeta</label><input type="date" id="fundCloseDate" aria-label="Último día de uso de la tarjeta"></div>
+    <p class="hint" style="margin-top:12px">Es un cierre histórico: <strong>no se mueve ni se borra ningún movimiento</strong>. Hasta ese mes la tarjeta seguirá apareciendo en Inicio, estadísticas y resúmenes PDF; desde el mes siguiente ya no saldrá ni podrás elegirla al añadir movimientos. Podrás reactivarla cuando quieras desde Ajustes. Si quieres que deje de aparecer ya este mes, elige una fecha del mes pasado.</p>
+    <div class="modal-actions">
+      <button class="btn ghost" type="button" data-close="fundCloseModal">Cancelar</button>
+      <button class="btn primary" type="button" id="fundCloseConfirm">Cerrar tarjeta</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importTitle">
   <div class="modal">
     <div class="modal-head"><div><h2 id="importTitle">Importar copia JSON</h2><p>Revisa el contenido antes de tocar tus datos actuales. Se guardará una copia previa local.</p></div><button class="close-btn" type="button" data-close="importModal" aria-label="Cerrar">×</button></div>
@@ -854,6 +907,46 @@ const CATEGORY_PRIORITY=['Comida','Restaurante','Otro'];
 const PALETTE=['#ff7a1a','#ffb347','#5cc98a','#6db7ff','#b79cff','#ff7466','#f2d16b','#4fd1c5','#f49ac1','#a3c585'];
 const PALETTE_ELEGANTE=['#7286a0','#e3ac45','#a8b6c4','#c9a86a','#546b87','#d9c29a','#8ba3bd','#b84a3a','#7d8b74','#e8dcc0'];
 function palette(){return document.documentElement.dataset.theme==='elegante'?PALETTE_ELEGANTE:PALETTE}
+/* Cada fondo/tarjeta tiene su color. El número de tarjetas es libre:
+   1, 2, 3, 4 o más, según lo que necesite cada persona o negocio. */
+const FUND_COLORS=[
+  {hex:'#ff7a1a',label:'Naranja'},{hex:'#4a90d9',label:'Azul'},
+  {hex:'#3fae6a',label:'Verde'},{hex:'#8b6fd8',label:'Violeta'},
+  {hex:'#e05a7a',label:'Rosa'},{hex:'#2aa8a0',label:'Turquesa'},
+  {hex:'#d99a2b',label:'Dorado'},{hex:'#d94f3d',label:'Rojo'}
+];
+function validFundColor(v){const hex=String(v||'').trim().toLowerCase();return FUND_COLORS.some(c=>c.hex===hex)?hex:''}
+function fundColorLabel(hex){const c=FUND_COLORS.find(x=>x.hex===hex);return c?c.label:'Color'}
+function nextFundColor(used){
+  const taken=new Set(used||[]);
+  const free=FUND_COLORS.find(c=>!taken.has(c.hex));
+  return free?free.hex:FUND_COLORS[taken.size%FUND_COLORS.length].hex;
+}
+/* Cerrar una tarjeta es histórico, nunca una reasignación: con fecha de
+   cierre a 31 de enero, enero sigue mostrando esa tarjeta y sus gastos,
+   y desde febrero solo aparecen las tarjetas que siguen activas. */
+function fundEndDate(fund){return (state.fundEndDates&&state.fundEndDates[fund])||''}
+function fundVisibleInMonth(fund,key){
+  if(!state.funds.includes(fund))return true;
+  const end=fundEndDate(fund);
+  return !end||key<=end.slice(0,7);
+}
+function visibleFundsForMonth(key){return state.funds.filter(f=>fundVisibleInMonth(f,key))}
+function activeFunds(){return visibleFundsForMonth(currentMonthKey())}
+function isArchivedFund(fund){const end=fundEndDate(fund);return !!end&&end<todayISO()}
+function isClosedFund(fund){return !!fundEndDate(fund)}
+function fundColor(fund){return validFundColor(state.fundColors&&state.fundColors[fund])||FUND_COLORS[Math.max(0,state.funds.indexOf(fund))%FUND_COLORS.length].hex}
+function fundMovementCount(fund){
+  return state.movements.filter(m=>m.type==='transfer'?(m.fromFund===fund||m.toFund===fund):m.fund===fund).length;
+}
+/* La vista activa siempre es «all» o una tarjeta visible; con una sola
+   tarjeta en total, esa tarjeta es la vista y no hay «Todos». */
+function normalizeSelection(){
+  const visible=visibleFundsForMonth(selectedMonth);
+  if(visible.length===1)selectedFund=visible[0];
+  else if(selectedFund!=='all'&&!visible.includes(selectedFund))selectedFund='all';
+  try{localStorage.setItem(LS_SELECTED_FUND,selectedFund)}catch(e){}
+}
 const SECTIONS=[
   {id:'home',label:'Inicio',sub:'Tus fondos y el mes de un vistazo.',icon:'home'},
   {id:'movements',label:'Movimientos',sub:'Busca, filtra, edita o elimina registros.',icon:'list'},
@@ -928,6 +1021,7 @@ function defaultState(){
     version:3,movements:[],
     sources:['Familia','Naturata','Bizum colegas','Otra fuente'],
     funds:['Mateo','Familia'],
+    fundColors:{Mateo:'#ff7a1a',Familia:'#4a90d9'},archivedFunds:[],fundEndDates:{},
     categories:['Comida','Restaurante','Otro','Ocio','Transporte','Vivienda','Servicios','Compras','Salud','Estudios','Trabajo Verano'],
     openingBalances:{Mateo:0,Familia:0},sourceOpeningBalances:{},balanceAdjustments:{},
     goals:[],budgets:{},destinationsMigrated:true,
@@ -935,9 +1029,10 @@ function defaultState(){
     sync:{schemaVersion:STATE_SCHEMA_VERSION,updatedAt:'',revision:0,lastDeviceId:''}
   };
 }
+function cleanName(v){return String(v||'').replace(/[<>]/g,'').trim()}
 function cleanList(list,fallback){
   const out=[];const seen=new Set();
-  (Array.isArray(list)?list:[]).forEach(v=>{const s=String(v||'').trim();const k=s.toLocaleLowerCase('es');if(s&&!seen.has(k)){seen.add(k);out.push(s)}});
+  (Array.isArray(list)?list:[]).forEach(v=>{const s=cleanName(v);const k=s.toLocaleLowerCase('es');if(s&&!seen.has(k)){seen.add(k);out.push(s)}});
   return out.length?out:clone(fallback||[]);
 }
 function cleanMoneyMap(map){
@@ -947,7 +1042,7 @@ function normalizeGoal(g,funds){
   if(!g||typeof g!=='object')return null;
   const name=String(g.name||'Objetivo').trim()||'Objetivo';
   return {id:String(g.id||uid()),name,target:Math.max(0,round2(num(g.target))),saved:Math.max(0,round2(num(g.saved))),
-    fund:String(g.fund||g.destination||g.owner||funds[0]||'Mateo'),date:parseISO(g.date)?g.date:'',demo:!!g.demo};
+    fund:cleanName(g.fund||g.destination||g.owner||funds[0]||'Mateo'),date:parseISO(g.date)?g.date:'',demo:!!g.demo};
 }
 function normalizeInternal(raw){
   const base=defaultState();if(!raw||typeof raw!=='object')return base;
@@ -960,10 +1055,10 @@ function normalizeInternal(raw){
     const recurring=m.recurring===true;
     return {
       id:String(m.id||uid()),date:m.date,desc:String(m.desc||'').trim(),amount:Math.abs(round2(num(m.amount))),type,
-      cat:type==='transfer'?'Traspaso':String(m.cat||'Otro').trim()||'Otro',
-      source:type==='transfer'?'Traspaso interno':String(m.source||(type==='income'?'Otra fuente':'Sin especificar')).trim(),
-      fund:String(m.fund||m.destination||m.owner||funds[0]).trim(),
-      fromFund:String(m.fromFund||'').trim(),toFund:String(m.toFund||'').trim(),
+      cat:type==='transfer'?'Traspaso':cleanName(m.cat||'Otro')||'Otro',
+      source:type==='transfer'?'Traspaso interno':cleanName(m.source||(type==='income'?'Otra fuente':'Sin especificar')),
+      fund:cleanName(m.fund||m.destination||m.owner||funds[0]),
+      fromFund:cleanName(m.fromFund||''),toFund:cleanName(m.toFund||''),
       recurring,frequency:recurring?(['weekly','monthly','yearly'].includes(m.frequency)?m.frequency:'monthly'):'',
       recEnd:recurring&&parseISO(m.recEnd)?m.recEnd:'',legacyDestination:String(m.legacyDestination||''),demo:!!m.demo
     };
@@ -975,9 +1070,31 @@ function normalizeInternal(raw){
     if(m.type==='income'&&m.source&&m.source!=='Sin especificar'&&!sources.includes(m.source))sources.push(m.source);
   });
   const opening=cleanMoneyMap(raw.openingBalances);funds.forEach(f=>{if(!(f in opening))opening[f]=0});
-  const budgets={};if(raw.budgets&&typeof raw.budgets==='object')Object.entries(raw.budgets).forEach(([k,v])=>{const n=round2(num(v));if(k&&n>0)budgets[k]=n});
+  const fundColors={};
+  if(raw.fundColors&&typeof raw.fundColors==='object'){
+    Object.entries(raw.fundColors).forEach(([k,v])=>{const hex=validFundColor(v);if(hex&&funds.includes(String(k).trim()))fundColors[String(k).trim()]=hex});
+  }
+  funds.forEach(f=>{if(!fundColors[f])fundColors[f]=nextFundColor(Object.values(fundColors))});
+  const fundEndDates={};
+  const hasEndDates=!!(raw.fundEndDates&&typeof raw.fundEndDates==='object');
+  if(hasEndDates){
+    Object.entries(raw.fundEndDates).forEach(([k,v])=>{
+      const fund=String(k).trim();
+      if(funds.includes(fund)&&parseISO(v))fundEndDates[fund]=v;
+    });
+  }
+  /* Copias con archivadas pero sin fecha: se cierran a fin del mes
+     anterior, para que dejen de salir ahora y sigan en el historial. */
+  cleanList(hasEndDates?[]:raw.archivedFunds,[]).filter(f=>funds.includes(f)).forEach(f=>{
+    if(!fundEndDates[f]){
+      const prev=addMonthsToKey(currentMonthKey(),-1);
+      fundEndDates[f]=prev+'-'+pad(daysInMonth(prev));
+    }
+  });
+  const archivedFunds=funds.filter(f=>fundEndDates[f]);
+  const budgets={};if(raw.budgets&&typeof raw.budgets==='object')Object.entries(raw.budgets).forEach(([k,v])=>{const n=round2(num(v));const key=cleanName(k);if(key&&n>0)budgets[key]=n});
   return {
-    version:3,movements,sources,funds,categories,openingBalances:opening,
+    version:3,movements,sources,funds,fundColors,archivedFunds,fundEndDates,categories,openingBalances:opening,
     sourceOpeningBalances:cleanMoneyMap(raw.sourceOpeningBalances),
     balanceAdjustments:(raw.balanceAdjustments&&typeof raw.balanceAdjustments==='object')?clone(raw.balanceAdjustments):{},
     goals:(Array.isArray(raw.goals)?raw.goals:[]).map(g=>normalizeGoal(g,funds)).filter(Boolean),
@@ -1034,7 +1151,11 @@ function parseBackup(raw){
     }
   });
   const internal=normalizeInternal({
-    version:3,movements,sources,funds,categories,openingBalances:data.openingBalances||{},
+    version:3,movements,sources,funds,categories,
+    fundColors:(data.fundColors&&typeof data.fundColors==='object')?data.fundColors:{},
+    archivedFunds:Array.isArray(data.archivedFunds)?data.archivedFunds:[],
+    fundEndDates:(data.fundEndDates&&typeof data.fundEndDates==='object')?data.fundEndDates:undefined,
+    openingBalances:data.openingBalances||{},
     sourceOpeningBalances:data.sourceOpeningBalances||{},balanceAdjustments:data.balanceAdjustments||{},
     goals:data.goals||[],budgets:data.budgets||{},destinationsMigrated:data.destinationsMigrated!==false,
     meta:{started:true,demo:false,demoOpening:{},demoBudgets:{}}
@@ -1057,7 +1178,10 @@ function exportData(){
     format:'mi-dinero-backup',version:3,exportedAt:new Date().toISOString(),
     data:{version:3,m,i:clone(state.sources),e:clone(state.funds),c:clone(state.categories),
       openingBalances:clone(state.openingBalances),goals:state.goals.map(g=>({id:g.id,name:g.name,target:g.target,saved:g.saved,date:g.date||'',fund:g.fund,destination:g.fund})),
-      budgets:clone(state.budgets),destinations:clone(state.funds),sourceOpeningBalances:clone(state.sourceOpeningBalances),
+      budgets:clone(state.budgets),destinations:clone(state.funds),
+      fundColors:clone(state.fundColors||{}),archivedFunds:clone(state.archivedFunds||[]),
+      fundEndDates:clone(state.fundEndDates||{}),
+      sourceOpeningBalances:clone(state.sourceOpeningBalances),
       balanceAdjustments:clone(state.balanceAdjustments),destinationsMigrated:true}
   };
 }
@@ -1197,6 +1321,7 @@ async function loadState(){
     const savedFund=localStorage.getItem(LS_SELECTED_FUND);
     if(savedFund==='all'||state.funds.includes(savedFund))selectedFund=savedFund;
   }catch(e){}
+  normalizeSelection();
   if(navigator.storage&&navigator.storage.persist){
     /* Sin await: pedir persistencia no debe retrasar ni bloquear la interfaz. */
     navigator.storage.persist().then(v=>{storageInfo.persisted=v}).catch(()=>{storageInfo.persisted=false});
@@ -1235,7 +1360,12 @@ function orderedCategories(){
   return CATEGORY_PRIORITY.filter(c=>state.categories.includes(c)).concat(rest);
 }
 function fundMatches(m,fund=selectedFund){
-  if(fund==='all')return true;
+  if(fund==='all'){
+    const key=monthKey(m.date);
+    return m.type==='transfer'
+      ?(fundVisibleInMonth(m.fromFund,key)||fundVisibleInMonth(m.toFund,key))
+      :fundVisibleInMonth(m.fund,key);
+  }
   return m.type==='transfer'?(m.fromFund===fund||m.toFund===fund):m.fund===fund;
 }
 function movementNetForFund(m,fund){
@@ -1254,7 +1384,7 @@ function balanceForFund(fund,through=todayISO()){
 }
 function balanceForSelection(through=todayISO()){
   if(selectedFund!=='all')return balanceForFund(selectedFund,through);
-  return round2(state.funds.reduce((sum,f)=>sum+balanceForFund(f,through),0));
+  return round2(visibleFundsForMonth(selectedMonth).reduce((sum,f)=>sum+balanceForFund(f,through),0));
 }
 function monthMovements(key=selectedMonth,fund=selectedFund){
   return state.movements.filter(m=>monthKey(m.date)===key&&fundMatches(m,fund));
@@ -1301,7 +1431,15 @@ function addInterval(dateISO,frequency,anchorDay){
 }
 function recurringTemplates(fund=selectedFund){
   const map=new Map();
-  state.movements.filter(m=>m.recurring===true&&fundMatches(m,fund)).forEach(m=>{
+  state.movements.filter(m=>{
+    if(m.recurring!==true||!fundMatches(m,fund))return false;
+    if(fund==='all'){
+      return m.type==='transfer'
+        ?(fundVisibleInMonth(m.fromFund,selectedMonth)&&fundVisibleInMonth(m.toFund,selectedMonth))
+        :fundVisibleInMonth(m.fund,selectedMonth);
+    }
+    return true;
+  }).forEach(m=>{
     const key=[m.type,m.desc.toLocaleLowerCase('es'),m.amount,m.cat,m.fund,m.fromFund,m.toFund,m.frequency].join('|');
     if(!map.has(key)||m.date>map.get(key).date)map.set(key,m);
   });
@@ -1450,23 +1588,27 @@ function renderBanners(){
 function renderEmptyState(){
   const hasOpening=Object.values(state.openingBalances).some(v=>num(v)!==0);
   if(state.movements.length||state.meta.started||state.meta.demo||hasOpening){$('emptyState').innerHTML='';return}
-  $('emptyState').innerHTML='<div class="empty-state"><div><h2>Empieza con tu copia o desde cero.</h2><p>Importa el JSON de tu Mi Dinero anterior para recuperar movimientos, fondos, categorías, presupuestos y saldos. Si prefieres probar primero, carga una demostración claramente marcada y elimínala cuando quieras.</p></div><div class="empty-actions"><label class="btn primary magnetic" for="importFile" tabindex="0" role="button">'+icon('upload')+' Importar mi JSON</label><button class="btn magnetic" type="button" data-action="start-fresh">Empezar desde cero</button><button class="btn ghost" type="button" data-action="demo">Ver datos de demostración</button><p class="hint" style="margin:2px 0 0">Si al tocar «Importar mi JSON» no se abre el selector de archivos en tu dispositivo, ve a Ajustes y pega allí el contenido del JSON.</p></div></div>';
+  $('emptyState').innerHTML='<div class="empty-state"><div><h2>Empieza con tu copia o desde cero.</h2><p>Importa el JSON de tu Mi Dinero anterior para recuperar movimientos, fondos, categorías, presupuestos y saldos. Si prefieres probar primero, carga una demostración claramente marcada y elimínala cuando quieras. En <strong>Ajustes → Fondos / tarjetas</strong> eliges cuántas tarjetas tienes: una, dos, tres o las que necesites.</p></div><div class="empty-actions"><label class="btn primary magnetic" for="importFile" tabindex="0" role="button">'+icon('upload')+' Importar mi JSON</label><button class="btn magnetic" type="button" data-action="start-fresh">Empezar desde cero</button><button class="btn ghost" type="button" data-action="demo">Ver datos de demostración</button><p class="hint" style="margin:2px 0 0">Si al tocar «Importar mi JSON» no se abre el selector de archivos en tu dispositivo, ve a Ajustes y pega allí el contenido del JSON.</p></div></div>';
   attachMagnetic($('emptyState'));
 }
 function renderHome(){
   renderBanners();renderEmptyState();
   $('monthLabel').textContent=monthLabel(selectedMonth);
   $('selectedFundPill').innerHTML=selectedFund==='all'?'Vista: <strong>Todos los fondos</strong>':'Vista: <strong>'+esc(selectedFund)+'</strong>';
-  $('fundCards').innerHTML=state.funds.map(fund=>{
+  const visibleFunds=visibleFundsForMonth(selectedMonth);
+  const grid=$('fundCards');
+  grid.className='fund-grid count-'+(visibleFunds.length>=5?'many':visibleFunds.length);
+  grid.innerHTML=visibleFunds.map(fund=>{
     const balance=balanceForFund(fund);const stats=monthStats(selectedMonth,fund);const selected=selectedFund===fund;
-    return '<button type="button" class="fund-card magnetic '+(selected?'selected':'')+'" data-select-fund="'+esc(fund)+'" aria-pressed="'+selected+'" aria-label="Seleccionar fondo '+esc(fund)+'">'+
-      '<span class="fund-top"><span class="fund-name">'+esc(fund)+'</span>'+(selected?'<span class="fund-badge">Seleccionado</span>':'<span class="fund-badge" style="opacity:.55">Tocar para filtrar</span>')+'</span>'+
+    return '<button type="button" class="fund-card magnetic '+(selected?'selected':'')+'" style="--fund-accent:'+fundColor(fund)+'" data-select-fund="'+esc(fund)+'" aria-pressed="'+selected+'" aria-label="Seleccionar fondo '+esc(fund)+'">'+
+      '<span class="fund-top"><span class="fund-name"><span class="fund-dot" aria-hidden="true"></span>'+esc(fund)+'</span>'+(selected?'<span class="fund-badge">Seleccionado</span>':'<span class="fund-badge" style="opacity:.55">Tocar para filtrar</span>')+'</span>'+
       '<span class="chip" aria-hidden="true"></span><span class="fund-balance">'+money(balance)+'</span>'+
       '<span class="fund-meta"><span>Saldo actual</span><span class="fund-delta '+(stats.netChange>=0?'positive':'negative')+'">'+signedMoney(stats.netChange)+' <span style="font-weight:600;opacity:.75">este mes</span></span></span></button>';
   }).join('');
   const totalBalance=balanceForSelection();const stats=monthStats();
+  $('todosRow').hidden=visibleFunds.length<=1;
   $('todosText').innerHTML=selectedFund==='all'
-    ?'Estás viendo <strong>Todos los fondos</strong>: '+money(totalBalance)+' en conjunto.'
+    ?'Estás viendo <strong>Todos los fondos</strong> de '+esc(monthLabel(selectedMonth).toLowerCase())+': '+money(totalBalance)+' en conjunto.'
     :'Estás viendo solo <strong>'+esc(selectedFund)+'</strong>. Los traspasos no cuentan como ingreso ni gasto.';
   $('todosBtn').classList.toggle('primary',selectedFund==='all');
   $('sideFundLabel').textContent=selectedFund==='all'?'Todos los fondos':selectedFund;
@@ -1483,11 +1625,17 @@ function renderHome(){
   const cats=categoryTotals();
   $('categoryHint').textContent=monthLabel(selectedMonth)+' · '+scope;
   $('categoryBreakdown').innerHTML=breakdownHTML(cats,stats.expenses);
-  const recent=sortedMovements(state.movements.filter(m=>fundMatches(m))).slice(0,6);
+  const recent=sortedMovements(state.movements.filter(m=>fundMatches(m)&&
+    (selectedFund!=='all'||(m.type==='transfer'
+      ?(fundVisibleInMonth(m.fromFund,selectedMonth)&&fundVisibleInMonth(m.toFund,selectedMonth))
+      :fundVisibleInMonth(m.fund,selectedMonth))))).slice(0,6);
   $('recentHint').textContent=scope+' · últimos registros';
   $('recentMovements').innerHTML=recent.length?recent.map(m=>movementRow(m)).join(''):emptyNote('Aún no hay movimientos para esta vista. Añade el primero con el botón +.');
   const upcoming=upcomingRecurring(5);
   $('upcomingHome').innerHTML=upcoming.length?upcoming.map(x=>movementRow(Object.assign({},x.movement,{date:x.date}))).join(''):emptyNote('No hay próximos recurrentes marcados para esta vista.');
+  if(!visibleFunds.length){
+    grid.innerHTML=emptyNote('No hay tarjetas activas en '+monthLabel(selectedMonth).toLowerCase()+'. Reactiva una o añade una nueva en Ajustes → Fondos / tarjetas.');
+  }
   attachMagnetic($('fundCards'));
 }
 function periodRange(){
@@ -1616,14 +1764,16 @@ function renderPlanning(){
   const budgetSelect=$('budgetCategory');const oldBudgetCat=budgetSelect.value;
   budgetSelect.innerHTML=orderedCategories().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
   if(state.categories.includes(oldBudgetCat))budgetSelect.value=oldBudgetCat;
-  const goals=state.goals.filter(g=>selectedFund==='all'||g.fund===selectedFund);
+  const goals=state.goals.filter(g=>selectedFund==='all'?fundVisibleInMonth(g.fund,selectedMonth):g.fund===selectedFund);
   $('goalsList').innerHTML=goals.length?goals.map(g=>{
     const ratio=g.target>0?g.saved/g.target*100:0;
     return '<div class="plan-row"><div class="plan-top"><div><div class="plan-title">'+esc(g.name)+'</div><div class="plan-meta">'+money(g.saved)+' de '+money(g.target)+' · Fondo '+esc(g.fund)+(g.date?' · hasta el '+formatDate(g.date):'')+'</div></div><strong>'+pct(Math.min(100,ratio))+'</strong></div><div class="progress"><div style="width:'+Math.min(100,ratio)+'%"></div></div><div class="inline-form"><div class="field"><label for="goal-add-'+esc(g.id)+'">Añadir ahorro (€)</label><input class="goal-contribution-input" id="goal-add-'+esc(g.id)+'" data-goal-id="'+esc(g.id)+'" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" value="'+esc(goalDrafts[g.id]||'')+'"></div><button class="btn small primary" type="button" data-add-goal="'+esc(g.id)+'">Añadir</button><button class="btn small" type="button" data-edit-goal="'+esc(g.id)+'">Editar</button><button class="btn small danger" type="button" data-delete-goal="'+esc(g.id)+'">Eliminar</button></div></div>';
   }).join(''):emptyNote(selectedFund==='all'?'Todavía no tienes objetivos de ahorro.':'No hay objetivos vinculados a '+selectedFund+'.');
   const goalFund=$('goalFund');const oldGoalFund=goalFund.value;
-  goalFund.innerHTML=state.funds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('');
-  goalFund.value=state.funds.includes(oldGoalFund)?oldGoalFund:(selectedFund!=='all'?selectedFund:state.funds[0]);
+  const goalFunds=activeFunds().slice();
+  if(oldGoalFund&&state.funds.includes(oldGoalFund)&&!goalFunds.includes(oldGoalFund))goalFunds.push(oldGoalFund);
+  goalFund.innerHTML=goalFunds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+(isClosedFund(f)?' (cerrada)':'')+'</option>').join('');
+  goalFund.value=goalFunds.includes(oldGoalFund)?oldGoalFund:(selectedFund!=='all'&&goalFunds.includes(selectedFund)?selectedFund:goalFunds[0]);
   const upcoming=upcomingRecurring(20);
   $('recurringList').innerHTML=upcoming.length?upcoming.map(x=>{
     const m=Object.assign({},x.movement,{date:x.date});
@@ -1641,16 +1791,66 @@ function renderStorageNotice(){
   $('snapshotInfo').textContent=snapshot?('Copia previa: '+formatDateTime(envelopeTime(snapshot))+' · '+(snapshot.label||'')):'No hay copia previa guardada.';
   $('restoreSnapshotBtn').disabled=!snapshot;
 }
+let newFundColor='';
+function swatchesHTML(attrs,current){
+  return '<span class="swatch-group" role="group" aria-label="Color de la tarjeta">'+FUND_COLORS.map(c=>
+    '<button type="button" class="swatch-btn '+(c.hex===current?'active':'')+'" style="background:'+c.hex+'" '+attrs(c)+' aria-label="Color '+c.label+'" aria-pressed="'+(c.hex===current)+'" title="'+c.label+'"></button>'
+  ).join('')+'</span>';
+}
+function fundManageRowHTML(fund,index,totalActive){
+  const end=fundEndDate(fund);const closed=!!end&&end<todayISO();const color=fundColor(fund);
+  const count=fundMovementCount(fund);const goals=state.goals.filter(g=>g.fund===fund).length;
+  const empty=count===0&&goals===0&&num(state.openingBalances[fund])===0;
+  const status=closed
+    ?'Cerrada el '+formatDate(end)+' · se ve hasta '+monthLabel(end.slice(0,7)).toLowerCase()+' en Inicio, estadísticas y PDF'
+    :(end?'Activa · cierre programado el '+formatDate(end):'Activa');
+  const meta=money(balanceForFund(fund))+' de saldo · '+count+(count===1?' movimiento':' movimientos')+(goals?' · '+goals+(goals===1?' objetivo':' objetivos'):'')+' · '+fundColorLabel(color)+' · '+status;
+  return '<div class="fund-manage-row '+(closed?'archived':'')+'" style="--fund-accent:'+color+'">'+
+    '<div class="fund-manage-top"><span class="fund-swatch-dot" aria-hidden="true"></span>'+
+    '<input type="text" class="fund-name-input" value="'+esc(fund)+'" data-old-value="'+esc(fund)+'" maxlength="60" aria-label="Nombre de la tarjeta '+esc(fund)+'">'+
+    '<button class="btn small" type="button" data-rename="fund" data-old-value="'+esc(fund)+'">Renombrar</button></div>'+
+    '<div class="fund-manage-meta">'+meta+'</div>'+
+    '<div class="fund-manage-actions">'+swatchesHTML(c=>'data-set-fund-color="'+esc(fund)+'" data-color="'+c.hex+'"',color)+
+    '<span class="spacer"></span>'+
+    (closed
+      ?'<button class="btn small primary" type="button" data-unarchive-fund="'+esc(fund)+'">Reactivar</button>'
+      :'<button class="btn small ghost" type="button" data-move-fund="'+esc(fund)+'" data-dir="-1" '+(index===0?'disabled':'')+' aria-label="Subir '+esc(fund)+'">↑</button>'+
+       '<button class="btn small ghost" type="button" data-move-fund="'+esc(fund)+'" data-dir="1" '+(index===totalActive-1?'disabled':'')+' aria-label="Bajar '+esc(fund)+'">↓</button>'+
+       (end
+         ?'<button class="btn small" type="button" data-unarchive-fund="'+esc(fund)+'">Cancelar cierre</button>'
+         :'<button class="btn small" type="button" data-close-fund="'+esc(fund)+'">Cerrar / archivar</button>'))+
+    (empty&&state.funds.length>1&&(closed||totalActive>1)
+      ?'<button class="btn small danger" type="button" data-delete-empty-fund="'+esc(fund)+'" title="Solo se puede eliminar una tarjeta sin movimientos, objetivos ni saldo inicial">Eliminar</button>'
+      :'')+
+    '</div></div>';
+}
+function renderFundManager(){
+  const active=state.funds.filter(f=>!isArchivedFund(f));
+  const closed=state.funds.filter(f=>isArchivedFund(f));
+  if(!validFundColor(newFundColor))newFundColor=nextFundColor(state.funds.map(fundColor));
+  const draftName=($('newFundName')||{}).value||'';const draftOpening=($('newFundOpening')||{}).value||'';
+  $('manageFunds').innerHTML=
+    '<div class="archived-head" style="margin-top:0">Activas</div>'+
+    '<div class="fund-manage-list">'+(active.length?active.map((fund,i)=>fundManageRowHTML(fund,i,active.length)).join(''):emptyNote('No tienes tarjetas activas. Reactiva una cerrada o añade una nueva abajo.'))+'</div>'+
+    (closed.length?'<div class="archived-head">Cerradas / archivadas</div><p class="hint" style="margin:-4px 0 11px">Su historial sigue contando en los meses hasta su fecha de cierre. Reactívalas si vuelves a usarlas.</p><div class="fund-manage-list">'+closed.map(fund=>fundManageRowHTML(fund,0,active.length)).join('')+'</div>':'')+
+    '<form class="fund-add-form" id="addFundForm"><div class="fund-add-grid">'+
+    '<div class="field"><label for="newFundName">Nueva tarjeta</label><input id="newFundName" type="text" maxlength="60" placeholder="Ej.: Trabajo, Proveedor, Personal…" value="'+esc(draftName)+'" autocomplete="off"></div>'+
+    '<div class="field"><label for="newFundOpening">Saldo inicial (€)</label><input id="newFundOpening" type="number" step="0.01" inputmode="decimal" placeholder="0,00" value="'+esc(draftOpening)+'"></div>'+
+    '<button class="btn primary" type="submit">Añadir tarjeta</button></div>'+
+    '<div class="field" style="margin-top:13px"><label>Color</label>'+swatchesHTML(c=>'data-new-fund-color="'+c.hex+'"',newFundColor)+'</div>'+
+    '<p class="hint" style="margin:11px 0 0">Ahora tienes '+active.length+(active.length===1?' tarjeta activa':' tarjetas activas')+(closed.length?' y '+closed.length+' cerrada'+(closed.length===1?'':'s'):'')+'. Si un día solo necesitas una, cierra las demás con su fecha: los meses anteriores seguirán mostrándolas y los siguientes ya no.</p></form>';
+}
 function renderSettings(){
   const openingDrafts=captureInputs('.opening-input','fund');
-  $('openingBalances').innerHTML=state.funds.map((fund,fundIndex)=>'<div class="opening-row"><div><strong>'+esc(fund)+'</strong><div class="hint">Saldo actual calculado: '+money(balanceForFund(fund))+'</div></div><div class="field"><label for="opening-'+fundIndex+'">Saldo inicial de '+esc(fund)+' (€)</label><input class="opening-input" id="opening-'+fundIndex+'" data-fund="'+esc(fund)+'" type="number" step="0.01" inputmode="decimal" value="'+esc(openingDrafts[fund]!==undefined?openingDrafts[fund]:num(state.openingBalances[fund]))+'"></div></div>').join('');
-  $('manageFunds').innerHTML=manageListHTML('fund',state.funds,'Nuevo fondo');
+  $('openingBalances').innerHTML=state.funds.map((fund,fundIndex)=>'<div class="opening-row"><div><strong>'+esc(fund)+(isClosedFund(fund)?' <span class="neutral">(cerrada el '+formatDate(fundEndDate(fund))+')</span>':'')+'</strong><div class="hint">Saldo actual calculado: '+money(balanceForFund(fund))+'</div></div><div class="field"><label for="opening-'+fundIndex+'">Saldo inicial de '+esc(fund)+' (€)</label><input class="opening-input" id="opening-'+fundIndex+'" data-fund="'+esc(fund)+'" type="number" step="0.01" inputmode="decimal" value="'+esc(openingDrafts[fund]!==undefined?openingDrafts[fund]:num(state.openingBalances[fund]))+'"></div></div>').join('');
+  renderFundManager();
   $('manageCategories').innerHTML=manageListHTML('category',orderedCategories(),'Nueva categoría');
   $('manageSources').innerHTML=manageListHTML('source',state.sources,'Nueva fuente');
   $('demoSettings').innerHTML=state.meta.demo?'<button class="btn" type="button" data-action="remove-demo">Quitar datos de demostración</button>':'';
   renderStorageNotice();syncThemeUI();syncPrivacyUI();
 }
 function renderAll(options={}){
+  normalizeSelection();
   renderHome();renderMovements();renderStats();renderPlanning();
   if(options.settings||activeSection==='settings')renderSettings();
   updateSavedStatus();
@@ -1755,21 +1955,42 @@ function setMovementMode(mode){
   $('movementSubmit').textContent=movementDraft.editingId?'Guardar cambios':(mode==='income'?'Guardar ingreso':mode==='transfer'?'Guardar traspaso':'Guardar gasto');
   if(!movementDraft.editingId)$('movementModalTitle').textContent=mode==='income'?'Añadir ingreso':mode==='transfer'?'Traspaso entre fondos':'Añadir gasto';
 }
+function movementChoiceFunds(){
+  /* Tarjetas vigentes en el mes de la fecha elegida: una cerrada en enero
+     se puede elegir para un gasto de enero, pero no para uno de febrero.
+     Al editar, la tarjeta del movimiento siempre está disponible. */
+  const date=parseISO($('movDate').value)?$('movDate').value:todayISO();
+  const list=visibleFundsForMonth(monthKey(date));
+  const editing=movementDraft.editingId?state.movements.find(m=>m.id===movementDraft.editingId):null;
+  if(editing){
+    [editing.fund,editing.fromFund,editing.toFund].forEach(f=>{
+      if(f&&state.funds.includes(f)&&!list.includes(f))list.push(f);
+    });
+  }
+  return list.length?list:state.funds.slice();
+}
 function renderMovementChoices(){
-  if(!state.funds.includes(movementDraft.fund))movementDraft.fund=selectedFund!=='all'?selectedFund:state.funds[0];
+  const choiceFunds=movementChoiceFunds();
+  if(!choiceFunds.includes(movementDraft.fund))movementDraft.fund=(selectedFund!=='all'&&choiceFunds.includes(selectedFund))?selectedFund:choiceFunds[0];
   if(!state.categories.includes(movementDraft.category))movementDraft.category=orderedCategories()[0]||'Otro';
-  $('fundChips').innerHTML=state.funds.map(f=>'<button type="button" class="chip-btn '+(f===movementDraft.fund?'active':'')+'" data-draft-fund="'+esc(f)+'" aria-pressed="'+(f===movementDraft.fund)+'">'+esc(f)+'</button>').join('');
+  $('fundChips').innerHTML=choiceFunds.map(f=>'<button type="button" class="chip-btn '+(f===movementDraft.fund?'active':'')+'" data-draft-fund="'+esc(f)+'" aria-pressed="'+(f===movementDraft.fund)+'">'+esc(f)+'</button>').join('');
   $('categoryChips').innerHTML=orderedCategories().map(c=>'<button type="button" class="chip-btn '+(c===movementDraft.category?'active':'')+'" data-draft-category="'+esc(c)+'" aria-pressed="'+(c===movementDraft.category)+'">'+esc(c)+'</button>').join('');
   const from=$('fromFund').value,to=$('toFund').value,source=$('movSource').value;
-  $('fromFund').innerHTML=state.funds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('');
-  $('toFund').innerHTML=state.funds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('');
-  $('fromFund').value=state.funds.includes(from)?from:(selectedFund!=='all'?selectedFund:state.funds[0]);
-  $('toFund').value=state.funds.includes(to)&&to!==$('fromFund').value?to:(state.funds.find(f=>f!==$('fromFund').value)||state.funds[0]);
+  $('fromFund').innerHTML=choiceFunds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('');
+  $('toFund').innerHTML=choiceFunds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('');
+  $('fromFund').value=choiceFunds.includes(from)?from:((selectedFund!=='all'&&choiceFunds.includes(selectedFund))?selectedFund:choiceFunds[0]);
+  $('toFund').value=choiceFunds.includes(to)&&to!==$('fromFund').value?to:(choiceFunds.find(f=>f!==$('fromFund').value)||choiceFunds[0]);
+  const transferBtn=document.querySelector('#modeSegmented button[data-mode="transfer"]');
+  if(transferBtn){
+    transferBtn.disabled=choiceFunds.length<2;
+    transferBtn.title=choiceFunds.length<2?'Necesitas al menos dos tarjetas activas en esa fecha para traspasar':'';
+  }
+  if(choiceFunds.length<2&&movementDraft.mode==='transfer')setMovementMode('expense');
   $('movSource').innerHTML=state.sources.map(s=>'<option value="'+esc(s)+'">'+esc(s)+'</option>').join('');
   if(state.sources.includes(source))$('movSource').value=source;
 }
 function openMovementEditor(movement=null,mode='expense'){
-  movementDraft={mode:movement?movement.type:mode,fund:movement&&movement.type!=='transfer'?movement.fund:(selectedFund!=='all'?selectedFund:state.funds[0]),category:movement&&movement.type!=='transfer'?movement.cat:'Comida',editingId:movement?movement.id:''};
+  movementDraft={mode:movement?movement.type:mode,fund:movement&&movement.type!=='transfer'?movement.fund:(selectedFund!=='all'?selectedFund:(activeFunds()[0]||state.funds[0])),category:movement&&movement.type!=='transfer'?movement.cat:'Comida',editingId:movement?movement.id:''};
   $('movId').value=movement?movement.id:'';
   $('movAmount').value=movement?String(movement.amount).replace('.',','):'';
   $('movDesc').value=movement?movement.desc:'';
@@ -1789,8 +2010,9 @@ function openMovementEditor(movement=null,mode='expense'){
 </script>
 <script>
 function selectFund(fund){
-  selectedFund=fund;
-  try{localStorage.setItem(LS_SELECTED_FUND,fund)}catch(e){}
+  const visible=visibleFundsForMonth(selectedMonth);
+  selectedFund=(fund==='all'&&visible.length>1)||visible.includes(fund)?fund:(visible[0]||'all');
+  try{localStorage.setItem(LS_SELECTED_FUND,selectedFund)}catch(e){}
   renderAll();
 }
 function exportJSON(){
@@ -1852,8 +2074,9 @@ function buildMonthlyReportPDF(){
   const stats=monthStats(key,fund);
   const monthEnd=key+'-'+pad(daysInMonth(key));
   const prevDay=(()=>{const d=parseISO(key+'-01');d.setDate(d.getDate()-1);return isoDate(d)})();
+  const reportFunds=visibleFundsForMonth(key);
   const balanceAt=through=>fund==='all'
-    ?round2(state.funds.reduce((sum,f)=>sum+balanceForFund(f,through),0))
+    ?round2(reportFunds.reduce((sum,f)=>sum+balanceForFund(f,through),0))
     :balanceForFund(fund,through);
   const opening=balanceAt(prevDay),closing=balanceAt(monthEnd);
   const cats=categoryTotals(key,fund),sources=sourceTotals(key,fund);
@@ -1944,14 +2167,14 @@ function buildMonthlyReportPDF(){
     if(!last)hline(M,W-M,y+8);
   });
   y-=8;
-  if(fund==='all'&&state.funds.length>1){
-    ensure(24+state.funds.length*20);
+  if(fund==='all'&&reportFunds.length>1){
+    ensure(24+reportFunds.length*20);
     const cols=[M,M+150,M+262,M+374,W-M];
     text(cols[0]+2,y,'Fondo',9,{bold:true,color:MUTED});
     ['Saldo inicial','Ingresos','Gastos','Saldo final'].forEach((h,i)=>
       text(cols[i+1]-8,y,h,9,{bold:true,color:MUTED,align:'right'}));
     y-=8;hline(M,W-M,y);y-=17;
-    state.funds.forEach(f=>{
+    reportFunds.forEach(f=>{
       const fs=monthStats(key,f);
       text(cols[0]+2,y,pdfFit(f,140,10.5,true),10.5,{bold:true});
       text(cols[1]-8,y,moneyText(balanceForFund(f,prevDay)),10.5,{align:'right'});
@@ -2117,7 +2340,7 @@ function handleImportText(text){
     const raw=JSON.parse(String(text||'').trim());pendingImport=parseBackup(raw);
     const p=pendingImport;
     $('importDetails').innerHTML='<div class="import-summary"><div><div class="num">'+p.count+'</div><div class="lab">movimientos válidos</div></div><div><div class="num">'+esc(p.from?formatDate(p.from):'—')+'</div><div class="lab">primer movimiento</div></div><div><div class="num">'+esc(p.to?formatDate(p.to):'—')+'</div><div class="lab">último movimiento</div></div></div>'+
-      '<p class="hint">Fondos: '+esc(p.state.funds.join(', '))+' · Categorías: '+p.state.categories.length+' · Fuentes: '+p.state.sources.length+(p.invalid?' · Se ignorarán '+p.invalid+' registros no válidos.':'')+(p.exportedAt?' · Copia exportada el '+esc(formatDateTime(p.exportedAt))+'.':'')+'</p>';
+      '<p class="hint">Fondos: '+esc(p.state.funds.map(f=>f+(p.state.fundEndDates[f]?' (cerrada el '+formatDate(p.state.fundEndDates[f])+')':'')).join(', '))+' · Categorías: '+p.state.categories.length+' · Fuentes: '+p.state.sources.length+(p.invalid?' · Se ignorarán '+p.invalid+' registros no válidos.':'')+(p.exportedAt?' · Copia exportada el '+esc(formatDateTime(p.exportedAt))+'.':'')+'</p>';
     openModal('importModal');
     return true;
   }catch(e){
@@ -2136,7 +2359,13 @@ async function applyImport(mode){
     const additions=imported.movements.filter(m=>!existingIds.has(m.id));
     const hadData=state.movements.length>0||Object.values(state.openingBalances).some(v=>num(v)!==0);
     state.movements=state.movements.concat(additions);
+    const previousFunds=new Set(state.funds);
     state.funds=cleanList(state.funds.concat(imported.funds),state.funds);
+    imported.funds.forEach(f=>{
+      if(previousFunds.has(f))return;
+      if(imported.fundColors&&imported.fundColors[f])state.fundColors[f]=imported.fundColors[f];
+      if(imported.fundEndDates&&imported.fundEndDates[f])state.fundEndDates[f]=imported.fundEndDates[f];
+    });
     state.categories=cleanList(state.categories.concat(imported.categories),state.categories);
     state.sources=cleanList(state.sources.concat(imported.sources),state.sources);
     if(!hadData)state.openingBalances=clone(imported.openingBalances);
@@ -2149,7 +2378,6 @@ async function applyImport(mode){
     state=normalizeInternal(state);
     toast('Copia combinada: '+additions.length+' movimientos nuevos, sin duplicados por identificador.');
   }
-  if(selectedFund!=='all'&&!state.funds.includes(selectedFund))selectedFund='all';
   const latest=state.movements.map(m=>m.date).sort().pop();
   if(latest)selectedMonth=monthKey(latest);
   pendingImport=null;closeModal('importModal');
@@ -2212,11 +2440,11 @@ async function restoreSnapshot(){
   undo.label='antes de restaurar la copia previa';
   try{localStorage.setItem(LS_SNAPSHOT,JSON.stringify(undo))}catch(e){}
   try{await idbPut('snapshot',undo)}catch(e){}
-  if(selectedFund!=='all'&&!state.funds.includes(selectedFund))selectedFund='all';
+  normalizeSelection();
   await persistNow('restaurar copia previa');renderAll({settings:true});toast('Copia previa restaurada.');
 }
 function renameItem(kind,oldValue,newValue){
-  const next=String(newValue||'').trim();
+  const next=cleanName(newValue);
   if(!next){toast('El nombre no puede estar vacío.');return false}
   if(next===oldValue)return true;
   const list=kind==='fund'?state.funds:kind==='category'?state.categories:state.sources;
@@ -2231,6 +2459,9 @@ function renameItem(kind,oldValue,newValue){
     state.openingBalances[next]=num(state.openingBalances[oldValue]);delete state.openingBalances[oldValue];
     if(state.balanceAdjustments&&oldValue in state.balanceAdjustments){state.balanceAdjustments[next]=state.balanceAdjustments[oldValue];delete state.balanceAdjustments[oldValue]}
     state.goals.forEach(g=>{if(g.fund===oldValue)g.fund=next});
+    if(state.fundColors&&oldValue in state.fundColors){state.fundColors[next]=state.fundColors[oldValue];delete state.fundColors[oldValue]}
+    if(state.fundEndDates&&oldValue in state.fundEndDates){state.fundEndDates[next]=state.fundEndDates[oldValue];delete state.fundEndDates[oldValue]}
+    if(state.meta&&state.meta.demoOpening&&oldValue in state.meta.demoOpening){state.meta.demoOpening[next]=state.meta.demoOpening[oldValue];delete state.meta.demoOpening[oldValue]}
     if(selectedFund===oldValue){selectedFund=next;try{localStorage.setItem(LS_SELECTED_FUND,next)}catch(e){}}
   }else if(kind==='category'){
     state.movements.forEach(m=>{if(m.cat===oldValue)m.cat=next});
@@ -2242,8 +2473,46 @@ function renameItem(kind,oldValue,newValue){
   state=normalizeInternal(state);persist('renombrar '+kind);renderAll({settings:true});toast('Nombre actualizado en todo el panel.');
   return true;
 }
+let closingFund='';
+function openCloseFund(fund){
+  closingFund=fund;
+  $('fundCloseTitle').textContent='Cerrar / archivar «'+fund+'»';
+  $('fundCloseMessage').textContent='Elige el último día que usaste esta tarjeta. Hasta ese mes seguirá en tu historial; desde el siguiente solo aparecerán las tarjetas activas.';
+  $('fundCloseDate').value=todayISO();
+  openModal('fundCloseModal');
+}
+async function confirmCloseFund(){
+  const fund=closingFund;const end=$('fundCloseDate').value;
+  if(!fund||!state.funds.includes(fund))return;
+  if(!parseISO(end)){toast('Elige una fecha de cierre válida.');return}
+  const monthAfter=addMonthsToKey(end.slice(0,7),1);
+  const othersVisible=state.funds.filter(f=>f!==fund&&fundVisibleInMonth(f,monthAfter));
+  if(!othersVisible.length){
+    toast('Debe quedar al menos una tarjeta activa después del cierre. Añade o reactiva otra antes de cerrar esta.');
+    return;
+  }
+  await saveSnapshot('antes de cerrar la tarjeta '+fund);
+  state.fundEndDates[fund]=end;
+  state=normalizeInternal(state);normalizeSelection();
+  closeModal('fundCloseModal');
+  await persistNow('cerrar tarjeta');renderAll({settings:true});
+  toast('«'+fund+'» cerrada el '+formatDate(end)+'. Su historial sigue visible hasta '+monthLabel(end.slice(0,7)).toLowerCase()+'.');
+}
+async function addFundFromForm(){
+  const name=cleanName($('newFundName').value);
+  if(!name){toast('Escribe el nombre de la nueva tarjeta.');$('newFundName').focus();return}
+  if(state.funds.some(x=>x.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'))){toast('Ya tienes una tarjeta con ese nombre.');return}
+  state.funds.push(name);
+  state.openingBalances[name]=round2(num($('newFundOpening').value));
+  state.fundColors[name]=validFundColor(newFundColor)||nextFundColor(state.funds.map(fundColor));
+  state.meta.started=true;
+  state=normalizeInternal(state);
+  newFundColor=nextFundColor(state.funds.map(fundColor));
+  await persistNow('añadir tarjeta');renderAll({settings:true});
+  toast('Tarjeta «'+name+'» añadida. Ya aparece en Inicio.');
+}
 function addItem(kind,value){
-  const next=String(value||'').trim();if(!next){toast('Escribe un nombre primero.');return}
+  const next=cleanName(value);if(!next){toast('Escribe un nombre primero.');return}
   const list=kind==='fund'?state.funds:kind==='category'?state.categories:state.sources;
   if(list.some(x=>x.toLocaleLowerCase('es')===next.toLocaleLowerCase('es'))){toast('Ese nombre ya existe.');return}
   list.push(next);
@@ -2353,7 +2622,11 @@ function bindEvents(){
     const editGoal=e.target.closest('[data-edit-goal]');
     if(editGoal){
       const g=state.goals.find(x=>x.id===editGoal.dataset.editGoal);if(!g)return;
-      $('goalId').value=g.id;$('goalName').value=g.name;$('goalTarget').value=g.target;$('goalSaved').value=g.saved;$('goalFund').value=g.fund;$('goalDate').value=g.date||'';
+      $('goalId').value=g.id;$('goalName').value=g.name;$('goalTarget').value=g.target;$('goalSaved').value=g.saved;
+      if(![...$('goalFund').options].some(o=>o.value===g.fund)){
+        const opt=document.createElement('option');opt.value=g.fund;opt.textContent=g.fund+' (cerrada)';$('goalFund').appendChild(opt);
+      }
+      $('goalFund').value=g.fund;$('goalDate').value=g.date||'';
       $('goalSubmit').textContent='Guardar objetivo';$('goalCancel').hidden=false;$('goalName').focus();return;
     }
     const deleteGoal=e.target.closest('[data-delete-goal]');
@@ -2365,14 +2638,62 @@ function bindEvents(){
     const rename=e.target.closest('[data-rename]');
     if(rename){
       const kind=rename.dataset.rename,oldValue=rename.dataset.oldValue;
-      const input=$$('[data-manage-input]').find(x=>x.dataset.manageInput===kind&&x.dataset.oldValue===oldValue);
+      const input=kind==='fund'
+        ?$$('.fund-name-input').find(x=>x.dataset.oldValue===oldValue)
+        :$$('[data-manage-input]').find(x=>x.dataset.manageInput===kind&&x.dataset.oldValue===oldValue);
       renameItem(kind,oldValue,input?input.value:'');return;
+    }
+    const setColor=e.target.closest('[data-set-fund-color]');
+    if(setColor){
+      state.fundColors[setColor.dataset.setFundColor]=setColor.dataset.color;
+      state=normalizeInternal(state);await persistNow('color de tarjeta');renderAll({settings:true});return;
+    }
+    const newColor=e.target.closest('[data-new-fund-color]');
+    if(newColor){newFundColor=newColor.dataset.newFundColor;renderFundManager();return}
+    const moveFund=e.target.closest('[data-move-fund]');
+    if(moveFund){
+      const fund=moveFund.dataset.moveFund,dir=Number(moveFund.dataset.dir);
+      const active=state.funds.filter(f=>!isArchivedFund(f));
+      const i=active.indexOf(fund),j=i+dir;
+      if(i>=0&&j>=0&&j<active.length){
+        const a=state.funds.indexOf(active[i]),b=state.funds.indexOf(active[j]);
+        const tmp=state.funds[a];state.funds[a]=state.funds[b];state.funds[b]=tmp;
+        await persistNow('reordenar tarjetas');renderAll({settings:true});
+      }
+      return;
+    }
+    const closeFund=e.target.closest('[data-close-fund]');
+    if(closeFund){openCloseFund(closeFund.dataset.closeFund);return}
+    const unarchive=e.target.closest('[data-unarchive-fund]');
+    if(unarchive){
+      const fund=unarchive.dataset.unarchiveFund;
+      delete state.fundEndDates[fund];
+      state=normalizeInternal(state);await persistNow('reactivar tarjeta');renderAll({settings:true});
+      toast('Tarjeta «'+fund+'» reactivada. Vuelve a aparecer desde este mes.');
+      return;
+    }
+    const deleteEmpty=e.target.closest('[data-delete-empty-fund]');
+    if(deleteEmpty){
+      const fund=deleteEmpty.dataset.deleteEmptyFund;
+      confirmAction({
+        title:'Eliminar tarjeta vacía',
+        message:'«'+fund+'» no tiene movimientos, objetivos ni saldo inicial, así que se puede eliminar sin perder historial. Las tarjetas con historial se cierran con fecha, no se eliminan.',
+        confirmText:'Eliminar',danger:true,
+        onConfirm:async()=>{
+          state.funds=state.funds.filter(f=>f!==fund);
+          delete state.openingBalances[fund];delete state.fundColors[fund];delete state.fundEndDates[fund];
+          state=normalizeInternal(state);normalizeSelection();
+          await persistNow('eliminar tarjeta vacía');renderAll({settings:true});toast('Tarjeta «'+fund+'» eliminada.');
+        }
+      });
+      return;
     }
   });
   document.addEventListener('input',e=>{
     if(e.target.matches('.opening-input,.budget-limit-input,.goal-contribution-input'))e.target.dataset.dirty='1';
   });
   document.addEventListener('submit',async e=>{
+    if(e.target.id==='addFundForm'){e.preventDefault();await addFundFromForm();return}
     const addForm=e.target.closest('[data-add-form]');
     if(addForm){e.preventDefault();addItem(addForm.dataset.addForm,new FormData(addForm).get('value'));return}
   });
@@ -2388,7 +2709,9 @@ function bindEvents(){
   const fab=$('fabAdd');if(fab)fab.onclick=openAdd;
   $('movementForm').addEventListener('submit',saveMovementForm);
   $('movRecurring').onchange=e=>{$('recurringFields').hidden=!e.target.checked};
-  $('fromFund').onchange=()=>{if($('fromFund').value===$('toFund').value)$('toFund').value=state.funds.find(f=>f!==$('fromFund').value)||state.funds[0]};
+  $('fromFund').onchange=()=>{if($('fromFund').value===$('toFund').value){const list=movementChoiceFunds();$('toFund').value=list.find(f=>f!==$('fromFund').value)||list[0]}};
+  $('movDate').addEventListener('change',()=>renderMovementChoices());
+  $('fundCloseConfirm').onclick=confirmCloseFund;
   $('searchInput').addEventListener('input',e=>{movementFilters.search=e.target.value;renderMovements()});
   $('typeFilter').onchange=e=>{movementFilters.type=e.target.value;renderMovements()};
   $('categoryFilter').onchange=e=>{movementFilters.category=e.target.value;renderMovements()};
@@ -2473,7 +2796,7 @@ async function init(){
     if(loading){loading.classList.add('done');setTimeout(()=>loading.remove(),350)}
   }
 }
-window.__MI_DINERO__={parseBackup,exportData,getState:()=>clone(state),normalizeInternal,StorageAdapter,getDeviceId,buildMonthlyReportPDF};
+window.__MI_DINERO__={parseBackup,exportData,getState:()=>clone(state),normalizeInternal,StorageAdapter,getDeviceId,buildMonthlyReportPDF,visibleFundsForMonth,activeFunds,fundColor,getSelectedFund:()=>selectedFund,getSelectedMonth:()=>selectedMonth};
 init().catch(err=>{
   console.error(err);
   const loading=$('loading');if(loading)loading.remove();
