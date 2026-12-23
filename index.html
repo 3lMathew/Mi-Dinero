@@ -973,7 +973,7 @@ html[data-hatch-size="large"] .w-empty p{font-size:14px;line-height:20px;max-wid
       </article>
 
       <article class="panel" style="margin-bottom:18px">
-        <div class="panel-head"><div><h2>Fondos / tarjetas</h2><p class="hint">Ten solo las que necesites: una si te lo gestionas todo tú, dos como Mateo y Familia, o tres y cuatro si separas Trabajo, un proveedor u otro negocio. Cada tarjeta filtra el panel con su saldo y su mes. Cuando dejes de usar una, ciérrala con su fecha: su historial seguirá viéndose en los meses anteriores y dejará de aparecer después, sin mover ni borrar movimientos.</p></div></div>
+        <div class="panel-head"><div><h2>Fondos / tarjetas</h2><p class="hint">Ten solo las que necesites: una si te lo gestionas todo tú, dos como Mateo y Familia, o tres y cuatro si separas Trabajo, un proveedor u otro negocio. Cada tarjeta filtra el panel con su saldo y su mes. Cuando dejes de usar una, ciérrala con su fecha: dejará de aparecer en Inicio desde ya y su historial seguirá viéndose en los meses anteriores, sin mover ni borrar movimientos.</p></div></div>
         <div id="manageFunds"></div>
       </article>
 
@@ -1050,7 +1050,7 @@ html[data-hatch-size="large"] .w-empty p{font-size:14px;line-height:20px;max-wid
   <div class="modal" style="width:min(560px,100%)">
     <div class="modal-head"><div><h2 id="fundCloseTitle">Cerrar / archivar tarjeta</h2><p id="fundCloseMessage"></p></div><button class="close-btn" type="button" data-close="fundCloseModal" aria-label="Cerrar">×</button></div>
     <div class="field"><label for="fundCloseDate">Último día de uso de esta tarjeta</label><input type="date" id="fundCloseDate" aria-label="Último día de uso de la tarjeta"></div>
-    <p class="hint" style="margin-top:12px">Es un cierre histórico: <strong>no se mueve ni se borra ningún movimiento</strong>. Hasta ese mes la tarjeta seguirá apareciendo en Inicio, estadísticas y resúmenes PDF; desde el mes siguiente ya no saldrá ni podrás elegirla al añadir movimientos. Podrás reactivarla cuando quieras desde Ajustes. Si quieres que deje de aparecer ya este mes, elige una fecha del mes pasado.</p>
+    <p class="hint" style="margin-top:12px">Es un cierre histórico: <strong>no se mueve ni se borra ningún movimiento</strong>. Si la fecha es hoy o pasada, la tarjeta dejará de aparecer en Inicio y en los selectores de uso diario desde ya; su historial seguirá contando en estadísticas y resúmenes PDF hasta el mes de cierre, y podrás reactivarla cuando quieras desde Ajustes. Si eliges una fecha futura, seguirá activa hasta ese día.</p>
     <div class="modal-actions">
       <button class="btn ghost" type="button" data-close="fundCloseModal">Cancelar</button>
       <button class="btn primary" type="button" id="fundCloseConfirm">Cerrar tarjeta</button>
@@ -1144,9 +1144,14 @@ function nextFundColor(used){
   const free=FUND_COLORS.find(c=>!taken.has(c.hex));
   return free?free.hex:FUND_COLORS[taken.size%FUND_COLORS.length].hex;
 }
-/* Cerrar una tarjeta es histórico, nunca una reasignación: con fecha de
-   cierre a 31 de enero, enero sigue mostrando esa tarjeta y sus gastos,
-   y desde febrero solo aparecen las tarjetas que siguen activas. */
+/* Cerrar una tarjeta es histórico, nunca una reasignación: sus
+   movimientos siguen contando en el mes de cierre y en los anteriores
+   (estadísticas, PDF e historial), pero en cuanto el cierre ya ha
+   llegado —fecha de hoy o pasada— la tarjeta deja de mostrarse en
+   Inicio y en los selectores de uso diario; solo se gestiona y se
+   reactiva desde Ajustes. Antes se seguía viendo durante todo el mes
+   de cierre, y cerrar con fecha de hoy no la quitaba de la pantalla
+   principal hasta el mes siguiente. */
 function fundEndDate(fund){return (state.fundEndDates&&state.fundEndDates[fund])||''}
 function fundVisibleInMonth(fund,key){
   if(!state.funds.includes(fund))return true;
@@ -1154,17 +1159,26 @@ function fundVisibleInMonth(fund,key){
   return !end||key<=end.slice(0,7);
 }
 function visibleFundsForMonth(key){return state.funds.filter(f=>fundVisibleInMonth(f,key))}
-function activeFunds(){return visibleFundsForMonth(currentMonthKey())}
-function isArchivedFund(fund){const end=fundEndDate(fund);return !!end&&end<todayISO()}
+function isArchivedFund(fund){const end=fundEndDate(fund);return !!end&&end<=todayISO()}
 function isClosedFund(fund){return !!fundEndDate(fund)}
+/* Tarjetas utilizables hoy: sin fecha de cierre o con cierre futuro. */
+function activeFunds(){return state.funds.filter(f=>!isArchivedFund(f))}
+/* Tarjetas que se muestran como selector en un mes: en meses pasados,
+   las que estaban vivas entonces (historial); en el mes en curso y en
+   futuros, solo las que no están cerradas. */
+function selectorFundsForMonth(key){
+  const visible=visibleFundsForMonth(key);
+  return key<currentMonthKey()?visible:visible.filter(f=>!isArchivedFund(f));
+}
 function fundColor(fund){return validFundColor(state.fundColors&&state.fundColors[fund])||FUND_COLORS[Math.max(0,state.funds.indexOf(fund))%FUND_COLORS.length].hex}
 function fundMovementCount(fund){
   return state.movements.filter(m=>m.type==='transfer'?(m.fromFund===fund||m.toFund===fund):m.fund===fund).length;
 }
-/* La vista activa siempre es «all» o una tarjeta visible; con una sola
-   tarjeta en total, esa tarjeta es la vista y no hay «Todos». */
+/* La vista activa siempre es «all» o una tarjeta del selector; si la
+   seleccionada se cierra, se vuelve a «Todos los fondos» (o a la única
+   tarjeta activa si solo queda una). */
 function normalizeSelection(){
-  const visible=visibleFundsForMonth(selectedMonth);
+  const visible=selectorFundsForMonth(selectedMonth);
   if(visible.length===1)selectedFund=visible[0];
   else if(selectedFund!=='all'&&!visible.includes(selectedFund))selectedFund='all';
   try{localStorage.setItem(LS_SELECTED_FUND,selectedFund)}catch(e){}
@@ -1353,7 +1367,9 @@ function normalizeInternal(raw){
   if(hasEndDates){
     Object.entries(raw.fundEndDates).forEach(([k,v])=>{
       const fund=String(k).trim();
-      if(funds.includes(fund)&&parseISO(v))fundEndDates[fund]=v;
+      /* '' es la marca de reactivación: se conserva para que una
+         fusión con una copia anterior no resucite el cierre. */
+      if(funds.includes(fund)&&(parseISO(v)||v===''))fundEndDates[fund]=v;
     });
   }
   /* Copias con archivadas pero sin fecha: se cierran a fin del mes
@@ -1894,9 +1910,11 @@ function recurringTemplates(fund=selectedFund){
   state.movements.filter(m=>{
     if(m.recurring!==true||!fundMatches(m,fund))return false;
     if(fund==='all'){
+      /* Una tarjeta cerrada ya no genera próximos recurrentes ni entra
+         en la previsión, aunque su historial siga contando. */
       return m.type==='transfer'
-        ?(fundVisibleInMonth(m.fromFund,selectedMonth)&&fundVisibleInMonth(m.toFund,selectedMonth))
-        :fundVisibleInMonth(m.fund,selectedMonth);
+        ?(fundVisibleInMonth(m.fromFund,selectedMonth)&&fundVisibleInMonth(m.toFund,selectedMonth)&&!isArchivedFund(m.fromFund)&&!isArchivedFund(m.toFund))
+        :(fundVisibleInMonth(m.fund,selectedMonth)&&!isArchivedFund(m.fund));
     }
     return true;
   }).forEach(m=>{
@@ -2059,7 +2077,7 @@ function renderHome(){
   renderBanners();renderEmptyState();
   $('monthLabel').textContent=monthLabel(selectedMonth);
   $('selectedFundPill').innerHTML=selectedFund==='all'?'Vista: <strong>Todos los fondos</strong>':'Vista: <strong>'+esc(selectedFund)+'</strong>';
-  const visibleFunds=visibleFundsForMonth(selectedMonth);
+  const visibleFunds=selectorFundsForMonth(selectedMonth);
   const grid=$('fundCards');
   grid.className='fund-grid count-'+(visibleFunds.length>=5?'many':visibleFunds.length);
   grid.innerHTML=visibleFunds.map(fund=>{
@@ -2362,9 +2380,15 @@ function renderPlanning(){
     return '<div class="plan-row"><div class="plan-top"><div><div class="plan-title">'+esc(g.name)+'</div><div class="plan-meta">'+money(g.saved)+' de '+money(g.target)+' · Fondo '+esc(g.fund)+(g.date?' · hasta el '+formatDate(g.date):'')+'</div></div><strong>'+pct(Math.min(100,ratio))+'</strong></div><div class="progress"><div style="width:'+Math.min(100,ratio)+'%"></div></div><div class="inline-form"><div class="field"><label for="goal-add-'+esc(g.id)+'">Añadir ahorro (€)</label><input class="goal-contribution-input" id="goal-add-'+esc(g.id)+'" data-goal-id="'+esc(g.id)+'" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" value="'+esc(goalDrafts[g.id]||'')+'"></div><button class="btn small primary" type="button" data-add-goal="'+esc(g.id)+'">Añadir</button><button class="btn small" type="button" data-edit-goal="'+esc(g.id)+'">Editar</button><button class="btn small danger" type="button" data-delete-goal="'+esc(g.id)+'">Eliminar</button></div></div>';
   }).join(''):emptyNote(selectedFund==='all'?'Todavía no tienes objetivos de ahorro.':'No hay objetivos vinculados a '+selectedFund+'.');
   const goalFund=$('goalFund');const oldGoalFund=goalFund.value;
+  /* Selector de uso diario: las cerradas no se ofrecen para objetivos
+     nuevos. Solo si se está editando un objetivo vinculado a una
+     cerrada se conserva su tarjeta como opción, para que un redibujo
+     no reasigne el objetivo a otra tarjeta en silencio. */
   const goalFunds=activeFunds().slice();
-  if(oldGoalFund&&state.funds.includes(oldGoalFund)&&!goalFunds.includes(oldGoalFund))goalFunds.push(oldGoalFund);
-  goalFund.innerHTML=goalFunds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+(isClosedFund(f)?' (cerrada)':'')+'</option>').join('');
+  const editingGoalId=$('goalId')?$('goalId').value:'';
+  const editingGoal=editingGoalId?state.goals.find(g=>g.id===editingGoalId):null;
+  if(editingGoal&&state.funds.includes(editingGoal.fund)&&!goalFunds.includes(editingGoal.fund))goalFunds.push(editingGoal.fund);
+  goalFund.innerHTML=goalFunds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+(isArchivedFund(f)?' (cerrada)':isClosedFund(f)?' (cierre el '+formatDate(fundEndDate(f))+')':'')+'</option>').join('');
   goalFund.value=goalFunds.includes(oldGoalFund)?oldGoalFund:(selectedFund!=='all'&&goalFunds.includes(selectedFund)?selectedFund:goalFunds[0]);
   const upcoming=upcomingRecurring(20);
   $('recurringList').innerHTML=upcoming.length?upcoming.map(x=>{
@@ -2394,11 +2418,11 @@ function swatchesHTML(attrs,current){
   ).join('')+'</span>';
 }
 function fundManageRowHTML(fund,index,totalActive){
-  const end=fundEndDate(fund);const closed=!!end&&end<todayISO();const color=fundColor(fund);
+  const end=fundEndDate(fund);const closed=isArchivedFund(fund);const color=fundColor(fund);
   const count=fundMovementCount(fund);const goals=state.goals.filter(g=>g.fund===fund).length;
   const empty=count===0&&goals===0&&num(state.openingBalances[fund])===0;
   const status=closed
-    ?'Cerrada el '+formatDate(end)+' · se ve hasta '+monthLabel(end.slice(0,7)).toLowerCase()+' en Inicio, estadísticas y PDF'
+    ?'Cerrada el '+formatDate(end)+' · ya no aparece en Inicio; su historial sigue contando hasta '+monthLabel(end.slice(0,7)).toLowerCase()+' en estadísticas y PDF'
     :(end?'Activa · cierre programado el '+formatDate(end):'Activa');
   const meta=money(balanceForFund(fund))+' de saldo · '+count+(count===1?' movimiento':' movimientos')+(goals?' · '+goals+(goals===1?' objetivo':' objetivos'):'')+' · '+fundColorLabel(color)+' · '+status;
   return '<div class="fund-manage-row '+(closed?'archived':'')+'" style="--fund-accent:'+color+'">'+
@@ -2428,13 +2452,13 @@ function renderFundManager(){
   $('manageFunds').innerHTML=
     '<div class="archived-head" style="margin-top:0">Activas</div>'+
     '<div class="fund-manage-list">'+(active.length?active.map((fund,i)=>fundManageRowHTML(fund,i,active.length)).join(''):emptyNote('No tienes tarjetas activas. Reactiva una cerrada o añade una nueva abajo.'))+'</div>'+
-    (closed.length?'<div class="archived-head">Cerradas / archivadas</div><p class="hint" style="margin:-4px 0 11px">Su historial sigue contando en los meses hasta su fecha de cierre. Reactívalas si vuelves a usarlas.</p><div class="fund-manage-list">'+closed.map(fund=>fundManageRowHTML(fund,0,active.length)).join('')+'</div>':'')+
+    (closed.length?'<div class="archived-head">Cerradas / archivadas</div><p class="hint" style="margin:-4px 0 11px">No aparecen en Inicio ni en los selectores de uso diario. Su historial sigue contando en los meses hasta su fecha de cierre. Reactívalas si vuelves a usarlas.</p><div class="fund-manage-list">'+closed.map(fund=>fundManageRowHTML(fund,0,active.length)).join('')+'</div>':'')+
     '<form class="fund-add-form" id="addFundForm"><div class="fund-add-grid">'+
     '<div class="field"><label for="newFundName">Nueva tarjeta</label><input id="newFundName" type="text" maxlength="60" placeholder="Ej.: Trabajo, Proveedor, Personal…" value="'+esc(draftName)+'" autocomplete="off"></div>'+
     '<div class="field"><label for="newFundOpening">Saldo inicial (€)</label><input id="newFundOpening" type="number" step="0.01" inputmode="decimal" placeholder="0,00" value="'+esc(draftOpening)+'"></div>'+
     '<button class="btn primary" type="submit">Añadir tarjeta</button></div>'+
     '<div class="field" style="margin-top:13px"><label>Color</label>'+swatchesHTML(c=>'data-new-fund-color="'+c.hex+'"',newFundColor)+'</div>'+
-    '<p class="hint" style="margin:11px 0 0">Ahora tienes '+active.length+(active.length===1?' tarjeta activa':' tarjetas activas')+(closed.length?' y '+closed.length+' cerrada'+(closed.length===1?'':'s'):'')+'. Si un día solo necesitas una, cierra las demás con su fecha: los meses anteriores seguirán mostrándolas y los siguientes ya no.</p></form>';
+    '<p class="hint" style="margin:11px 0 0">Ahora tienes '+active.length+(active.length===1?' tarjeta activa':' tarjetas activas')+(closed.length?' y '+closed.length+' cerrada'+(closed.length===1?'':'s'):'')+'. Si un día solo necesitas una, cierra las demás: dejarán de aparecer en Inicio y solo quedarán aquí y en el historial de los meses anteriores.</p></form>';
 }
 function renderSettings(){
   const openingDrafts=captureInputs('.opening-input','fund');
@@ -2462,7 +2486,8 @@ function renderWidget(){
     return;
   }
   const findFund=name=>state.funds.find(f=>f.toLocaleLowerCase('es')===name);
-  let shown=[findFund('mateo'),findFund('familia')].filter(Boolean);
+  /* El widget es uso diario: una tarjeta cerrada tampoco sale aquí. */
+  let shown=[findFund('mateo'),findFund('familia')].filter(f=>f&&!isArchivedFund(f));
   if(shown.length<2){
     activeFunds().forEach(f=>{if(shown.length<2&&!shown.includes(f))shown.push(f)});
   }
@@ -2595,24 +2620,30 @@ function setMovementMode(mode){
   if(!movementDraft.editingId)$('movementModalTitle').textContent=mode==='income'?'Añadir ingreso':mode==='transfer'?'Traspaso entre fondos':'Añadir gasto';
 }
 function movementChoiceFunds(){
-  /* Tarjetas vigentes en el mes de la fecha elegida: una cerrada en enero
-     se puede elegir para un gasto de enero, pero no para uno de febrero.
-     Al editar, la tarjeta del movimiento siempre está disponible. */
+  /* Selector de uso diario: una tarjeta cerrada (fecha de cierre de hoy
+     o pasada) ya no se puede elegir para movimientos nuevos, y una con
+     cierre futuro tampoco para fechas posteriores a su cierre. Al
+     editar, la tarjeta del movimiento siempre está disponible para no
+     perder su historial. */
   const date=parseISO($('movDate').value)?$('movDate').value:todayISO();
-  const list=visibleFundsForMonth(monthKey(date));
+  const list=state.funds.filter(f=>{
+    if(isArchivedFund(f))return false;
+    const end=fundEndDate(f);
+    return !end||date<=end;
+  });
   const editing=movementDraft.editingId?state.movements.find(m=>m.id===movementDraft.editingId):null;
   if(editing){
     [editing.fund,editing.fromFund,editing.toFund].forEach(f=>{
       if(f&&state.funds.includes(f)&&!list.includes(f))list.push(f);
     });
   }
-  return list.length?list:state.funds.slice();
+  return list;
 }
 function renderMovementChoices(){
   const choiceFunds=movementChoiceFunds();
   if(!choiceFunds.includes(movementDraft.fund))movementDraft.fund=(selectedFund!=='all'&&choiceFunds.includes(selectedFund))?selectedFund:choiceFunds[0];
   if(!state.categories.includes(movementDraft.category))movementDraft.category=orderedCategories()[0]||'Otro';
-  $('fundChips').innerHTML=choiceFunds.map(f=>'<button type="button" class="chip-btn '+(f===movementDraft.fund?'active':'')+'" data-draft-fund="'+esc(f)+'" aria-pressed="'+(f===movementDraft.fund)+'">'+esc(f)+'</button>').join('');
+  $('fundChips').innerHTML=choiceFunds.length?choiceFunds.map(f=>'<button type="button" class="chip-btn '+(f===movementDraft.fund?'active':'')+'" data-draft-fund="'+esc(f)+'" aria-pressed="'+(f===movementDraft.fund)+'">'+esc(f)+'</button>').join(''):'<p class="hint" style="margin:0">No tienes tarjetas activas. Reactiva una o añade una nueva en Ajustes → Fondos / tarjetas.</p>';
   $('categoryChips').innerHTML=orderedCategories().map(c=>'<button type="button" class="chip-btn '+(c===movementDraft.category?'active':'')+'" data-draft-category="'+esc(c)+'" aria-pressed="'+(c===movementDraft.category)+'">'+esc(c)+'</button>').join('');
   const from=$('fromFund').value,to=$('toFund').value,source=$('movSource').value;
   $('fromFund').innerHTML=choiceFunds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+'</option>').join('');
@@ -2649,7 +2680,7 @@ function openMovementEditor(movement=null,mode='expense'){
 </script>
 <script>
 function selectFund(fund){
-  const visible=visibleFundsForMonth(selectedMonth);
+  const visible=selectorFundsForMonth(selectedMonth);
   selectedFund=(fund==='all'&&visible.length>1)||visible.includes(fund)?fund:(visible[0]||'all');
   try{localStorage.setItem(LS_SELECTED_FUND,selectedFund)}catch(e){}
   renderAll();
@@ -3122,7 +3153,7 @@ let closingFund='';
 function openCloseFund(fund){
   closingFund=fund;
   $('fundCloseTitle').textContent='Cerrar / archivar «'+fund+'»';
-  $('fundCloseMessage').textContent='Elige el último día que usaste esta tarjeta. Hasta ese mes seguirá en tu historial; desde el siguiente solo aparecerán las tarjetas activas.';
+  $('fundCloseMessage').textContent='Elige el último día que usaste esta tarjeta. Al cerrarla dejará de aparecer en Inicio, pero su historial se conserva y podrás reactivarla desde Ajustes.';
   $('fundCloseDate').value=todayISO();
   openModal('fundCloseModal');
 }
@@ -3130,9 +3161,11 @@ async function confirmCloseFund(){
   const fund=closingFund;const end=$('fundCloseDate').value;
   if(!fund||!state.funds.includes(fund))return;
   if(!parseISO(end)){toast('Elige una fecha de cierre válida.');return}
-  const monthAfter=addMonthsToKey(end.slice(0,7),1);
-  const othersVisible=state.funds.filter(f=>f!==fund&&fundVisibleInMonth(f,monthAfter));
-  if(!othersVisible.length){
+  /* Debe quedar al menos una tarjeta utilizable cuando el cierre
+     llegue: otra sin cierre o con cierre posterior a esa fecha. */
+  const threshold=end>todayISO()?end:todayISO();
+  const othersActive=state.funds.filter(f=>f!==fund&&(!fundEndDate(f)||fundEndDate(f)>threshold));
+  if(!othersActive.length){
     toast('Debe quedar al menos una tarjeta activa después del cierre. Añade o reactiva otra antes de cerrar esta.');
     return;
   }
@@ -3141,7 +3174,9 @@ async function confirmCloseFund(){
   state=normalizeInternal(state);normalizeSelection();
   closeModal('fundCloseModal');
   await persistNow('cerrar tarjeta');renderAll({settings:true});
-  toast('«'+fund+'» cerrada el '+formatDate(end)+'. Su historial sigue visible hasta '+monthLabel(end.slice(0,7)).toLowerCase()+'.');
+  toast(end<=todayISO()
+    ?'«'+fund+'» cerrada el '+formatDate(end)+'. Ya no aparece en Inicio; su historial sigue visible hasta '+monthLabel(end.slice(0,7)).toLowerCase()+'.'
+    :'Cierre de «'+fund+'» programado para el '+formatDate(end)+'. Seguirá activa hasta ese día.');
 }
 async function addFundFromForm(){
   const name=cleanName($('newFundName').value);
@@ -3171,6 +3206,8 @@ async function saveMovementForm(e){
   if(!(amount>0)){toast('Introduce un importe mayor que cero.');$('movAmount').focus();return}
   if(!parseISO(date)){toast('Elige una fecha válida.');return}
   const mode=movementDraft.mode;const recurring=$('movRecurring').checked;
+  if(mode!=='transfer'&&!movementDraft.fund){toast('No tienes ninguna tarjeta activa. Reactiva una o añade una nueva en Ajustes → Fondos / tarjetas.');return}
+  if(mode==='transfer'&&(!$('fromFund').value||!$('toFund').value)){toast('Necesitas dos tarjetas activas para traspasar. Reactiva una o añade una nueva en Ajustes.');return}
   const movement={
     id:movementDraft.editingId||uid(),date,desc:cleanText($('movDesc').value,LIMITS.desc),amount,type:mode,
     cat:mode==='transfer'?'Traspaso':movementDraft.category,
@@ -3776,9 +3813,13 @@ function bindEvents(){
     const unarchive=e.target.closest('[data-unarchive-fund]');
     if(unarchive){
       const fund=unarchive.dataset.unarchiveFund;
-      delete state.fundEndDates[fund];
-      state=normalizeInternal(state);await persistNow('reactivar tarjeta');renderAll({settings:true});
-      toast('Tarjeta «'+fund+'» reactivada. Vuelve a aparecer desde este mes.');
+      /* Marca de reactivación ('' en vez de borrar la clave): así la
+         fusión con una copia anterior de Drive, que aún guarda la
+         fecha de cierre, no vuelve a cerrar la tarjeta. */
+      state.fundEndDates[fund]='';
+      state=normalizeInternal(state);normalizeSelection();
+      await persistNow('reactivar tarjeta');renderAll({settings:true});
+      toast('Tarjeta «'+fund+'» reactivada. Vuelve a aparecer en Inicio.');
       return;
     }
     const deleteEmpty=e.target.closest('[data-delete-empty-fund]');
@@ -3834,6 +3875,7 @@ function bindEvents(){
     e.preventDefault();
     const id=$('goalId').value;const name=cleanText($('goalName').value,LIMITS.goalName);const target=round2(num($('goalTarget').value));const saved=round2(num($('goalSaved').value));
     if(!name||!(target>0)||saved<0){toast('Revisa los datos del objetivo.');return}
+    if(!$('goalFund').value){toast('No tienes ninguna tarjeta activa para el objetivo. Reactiva una o añade una nueva en Ajustes.');return}
     const goal={id:id||uid(),name,target,saved,fund:$('goalFund').value,date:$('goalDate').value||'',demo:false};
     if(id){const i=state.goals.findIndex(g=>g.id===id);if(i>=0){goal.demo=!!state.goals[i].demo;state.goals[i]=goal}}
     else state.goals.push(goal);
