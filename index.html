@@ -380,6 +380,30 @@ body.privacy-on .cal-day{background:var(--panel2)}
 .drive-actions .btn{flex:1 1 auto}
 .drive-actions .btn[disabled]{opacity:.55;cursor:wait;transform:none}
 .cloud-block .drive-note{font-size:.86rem}
+.drive-pill{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);border-radius:999px;padding:8px 12px;font-weight:720;font-size:.85rem;white-space:nowrap}
+.drive-pill i{width:9px;height:9px;border-radius:50%;background:var(--muted2);flex:0 0 auto}
+.drive-pill[data-state="ok"] i{background:var(--green)}
+.drive-pill[data-state="warn"]{color:var(--text);border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+.drive-pill[data-state="warn"] i{background:var(--accent2)}
+.drive-pill[data-state="error"]{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,var(--border))}
+.drive-pill[data-state="error"] i{background:var(--red)}
+.drive-pill[data-state="busy"] i{background:var(--accent);animation:drivePulse 1.1s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.drive-pill[data-state="busy"] i{animation:none}}
+.dup-summary{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
+.dup-group{border:1px solid var(--border);background:var(--panel2);border-radius:17px;padding:15px 16px;margin-bottom:12px}
+.dup-group.near{border-style:dashed}
+.dup-group-head{display:flex;gap:11px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}
+.dup-group-head label{display:flex;gap:10px;align-items:flex-start;font-weight:800;cursor:pointer}
+.dup-group-head input[type="checkbox"]{width:20px;height:20px;min-height:20px;margin-top:2px;accent-color:var(--accent);flex:0 0 auto}
+.dup-badge{font-size:.7rem;font-weight:850;letter-spacing:.05em;text-transform:uppercase;border-radius:999px;padding:4px 9px;border:1px solid color-mix(in srgb,var(--accent) 55%,transparent);color:var(--accent);white-space:nowrap}
+.dup-badge.near{color:var(--muted);border-color:var(--border-strong)}
+.dup-item{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:11px;align-items:center;padding:10px 11px;border:1px solid var(--border);border-radius:13px;background:var(--panel);margin-top:8px;cursor:pointer}
+.dup-item input[type="radio"]{width:19px;height:19px;min-height:19px;accent-color:var(--accent)}
+.dup-item .dup-meta{color:var(--muted);font-size:.84rem;margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
+.dup-keep{font-size:.72rem;font-weight:850;letter-spacing:.04em;text-transform:uppercase;color:var(--green);white-space:nowrap}
+.dup-list{max-height:min(58vh,560px);overflow:auto;padding-right:2px}
+#confirmModal{z-index:80}
+@media (max-width:760px){.drive-pill{padding:7px 10px;font-size:.8rem}.dup-item{grid-template-columns:auto minmax(0,1fr)}.dup-keep{grid-column:2}}
 .manage-list{display:grid;gap:9px;margin-bottom:14px}
 .manage-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
 .manage-row input{border:1px solid var(--border);background:var(--input);border-radius:12px;padding:10px 12px;min-width:0}
@@ -777,6 +801,7 @@ html[data-hatch-size="large"] .w-empty p{font-size:14px;line-height:20px;max-wid
         <p id="sectionSubtitle">Tus fondos y el mes de un vistazo.</p>
       </div>
       <div class="top-actions">
+        <button class="drive-pill" id="drivePill" type="button" data-state="idle" hidden><i aria-hidden="true"></i><span id="drivePillText">Drive</span></button>
         <div class="month-control" aria-label="Selector de mes">
           <button type="button" id="prevMonth" aria-label="Mes anterior">‹</button>
           <div class="month-label" id="monthLabel" aria-live="polite"></div>
@@ -961,10 +986,19 @@ html[data-hatch-size="large"] .w-empty p{font-size:14px;line-height:20px;max-wid
               <button class="btn ghost" type="button" id="driveDisconnectBtn" hidden>Desconectar</button>
               <button class="btn" type="button" data-action="export">Exportar JSON</button>
             </div>
-            <p class="drive-note">Al conectar se descarga la copia de Drive y se combina con la de este dispositivo sin borrar movimientos: si hay conflicto, se guarda antes una copia previa local y se te avisa. Después, cada cambio se sube automáticamente. El acceso de Google vive solo en memoria durante la sesión; al desconectar se revoca y no se borra ni tu copia de Drive ni tus datos locales.</p>
+            <p class="drive-note">Al conectar, al abrir la app y al volver a ella se comprueba tu copia de Drive y se combina con la de este dispositivo sin duplicar el mismo movimiento aunque tenga otro identificador. Los borrados se propagan con marcas de borrado para que una copia antigua no los resucite; si hay conflicto, se guarda antes una copia previa local y se te avisa. Después, cada cambio se sube automáticamente. El acceso de Google vive solo en memoria durante la sesión; al desconectar se revoca y no se borra ni tu copia de Drive ni tus datos locales.</p>
           </div>
         </article>
       </div>
+
+      <article class="panel" style="margin-bottom:18px" id="duplicatesPanel">
+        <div class="panel-head"><div><h2>Revisar duplicados</h2><p class="hint">Busca movimientos con la misma fecha, importe, tipo, fondo y concepto o procedencia normalizados. No se borra nada automáticamente: tú eliges los grupos, cuál se conserva y confirmas. La limpieza se marca para que una copia antigua de Drive no resucite las copias eliminadas.</p></div></div>
+        <div class="dup-summary" id="duplicatesSummary"></div>
+        <div class="inline-form" style="margin-top:0">
+          <button class="btn primary" type="button" id="openDuplicatesBtn">Revisar duplicados</button>
+          <button class="btn" type="button" id="undoDuplicatesBtn" hidden>Deshacer última limpieza</button>
+        </div>
+      </article>
 
       <article class="panel" style="margin-bottom:18px">
         <div class="panel-head"><div><h2>Saldos iniciales</h2><p class="hint">Dinero que ya había en cada fondo antes del primer movimiento registrado. No repitas aquí ingresos ya apuntados.</p></div></div>
@@ -1062,11 +1096,24 @@ html[data-hatch-size="large"] .w-empty p{font-size:14px;line-height:20px;max-wid
   <div class="modal">
     <div class="modal-head"><div><h2 id="importTitle">Importar copia JSON</h2><p>Revisa el contenido antes de tocar tus datos actuales. Se guardará una copia previa local.</p></div><button class="close-btn" type="button" data-close="importModal" aria-label="Cerrar">×</button></div>
     <div id="importDetails"></div>
-    <div class="notice"><strong>Reemplazar</strong> deja el panel tal como viene en el archivo. <strong>Combinar</strong> añade movimientos que no existan ya —sin duplicar por identificador—, une fondos, categorías y fuentes, y conserva tus saldos iniciales actuales si ya tienes datos.</div>
+    <div class="notice"><strong>Reemplazar</strong> deja el panel tal como viene en el archivo. <strong>Combinar</strong> añade movimientos que no existan ya —sin duplicar el mismo gasto aunque tenga otro identificador—, une fondos, categorías y fuentes, respeta los borrados marcados y conserva tus saldos iniciales actuales si ya tienes datos.</div>
     <div class="modal-actions">
       <button class="btn ghost" type="button" data-close="importModal">Cancelar</button>
       <button class="btn" type="button" id="mergeImportBtn">Combinar</button>
       <button class="btn primary" type="button" id="replaceImportBtn">Reemplazar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="duplicatesModal" role="dialog" aria-modal="true" aria-labelledby="duplicatesTitle">
+  <div class="modal" style="width:min(760px,100%)">
+    <div class="modal-head"><div><h2 id="duplicatesTitle">Revisar duplicados</h2><p id="duplicatesHint"></p></div><button class="close-btn" type="button" data-close="duplicatesModal" aria-label="Cerrar">×</button></div>
+    <div class="dup-summary" id="duplicatesModalSummary"></div>
+    <div class="dup-list" id="duplicatesList"></div>
+    <div class="notice" style="margin-top:14px"><strong>Ojo:</strong> dos gastos iguales el mismo día pueden ser legítimos (dos cafés, dos billetes…). Los grupos exactos vienen marcados; los casi exactos no. Revisa cada grupo y desmarca lo que quieras conservar tal cual. Antes de eliminar se guarda una copia previa y podrás deshacer la limpieza.</div>
+    <div class="modal-actions">
+      <button class="btn ghost" type="button" data-close="duplicatesModal">Cancelar</button>
+      <button class="btn danger" type="button" id="deleteDuplicatesBtn">Eliminar copias extra</button>
     </div>
   </div>
 </div>
@@ -1089,7 +1136,7 @@ const STATE_SCHEMA_VERSION=1;
 /* Límites de validación: todo lo importado o leído del almacenamiento
    local pasa por normalizeInternal/parseBackup antes de usarse. */
 const LIMITS={name:60,desc:240,goalName:80,id:128,list:200,funds:50,goals:200,
-  movements:50000,amount:100000000,importBytes:10*1024*1024};
+  movements:50000,tombstones:20000,amount:100000000,importBytes:10*1024*1024};
 /*
   Google Drive: único permiso drive.appdata, que limita la app a su
   carpeta oculta de aplicación en el Drive de cada usuario; no da acceso
@@ -1277,6 +1324,9 @@ function defaultState(){
     categories:['Comida','Restaurante','Otro','Ocio','Transporte','Vivienda','Servicios','Compras','Salud','Estudios','Trabajo Verano'],
     openingBalances:{Mateo:0,Familia:0},sourceOpeningBalances:{},balanceAdjustments:{},
     goals:[],budgets:{},destinationsMigrated:true,
+    /* Marcas de borrado (tombstones): sin ellas, fusionar con la copia
+       antigua de otro dispositivo resucitaba lo borrado y duplicaba. */
+    tombstones:[],budgetUpdatedAt:{},fundAddedAt:{},fundEndDatesUpdatedAt:{},
     meta:{started:false,demo:false,demoOpening:{},demoBudgets:{}},
     sync:{schemaVersion:STATE_SCHEMA_VERSION,updatedAt:'',revision:0,lastDeviceId:''}
   };
@@ -1316,11 +1366,82 @@ function cleanMoneyMap(map){
   }
   return out;
 }
+/* Texto comparable: sin acentos, mayúsculas ni puntuación, y sin la
+   coletilla «(copia de Drive)» que dejaban las fusiones antiguas. Así el
+   mismo gasto con otro identificador se reconoce como el mismo. */
+function normalizeKeyText(v){
+  return String(v==null?'':v)
+    .replace(/\(copia de drive\)/gi,' ').replace(/\(drive\)/gi,' ')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+    .toLocaleLowerCase('es').replace(/[^a-z0-9]+/g,' ').trim();
+}
+function movementFundsKey(m){
+  return m.type==='transfer'
+    ?normalizeKeyText(m.fromFund)+'>'+normalizeKeyText(m.toFund)
+    :normalizeKeyText(m.fund);
+}
+/* Huella de contenido de un movimiento (sin identificador ni fechas de
+   edición): fecha, importe en céntimos, tipo, fondo, categoría,
+   procedencia y concepto normalizados, y recurrencia. Dos gastos
+   legítimos iguales en días distintos tienen huellas distintas. */
+function movementContentKey(m){
+  return [m.date,Math.round(num(m.amount)*100),m.type,movementFundsKey(m),
+    normalizeKeyText(m.cat),normalizeKeyText(m.source),normalizeKeyText(m.desc),
+    m.recurring?('r:'+(m.frequency||'monthly')+':'+(m.recEnd||'')):''].join('|');
+}
+/* Huella «casi exacta»: mismo día, importe, tipo y fondo, y mismo
+   concepto (aunque cambien categoría o procedencia). */
+function movementNearKey(m){
+  const desc=normalizeKeyText(m.desc);
+  return desc?[m.date,Math.round(num(m.amount)*100),m.type,movementFundsKey(m),desc].join('|'):'';
+}
+function goalContentKey(g){
+  return [normalizeKeyText(g.name),normalizeKeyText(g.fund),
+    Math.round(num(g.target)*100),Math.round(num(g.saved)*100),g.date||''].join('|');
+}
+function validIsoTime(v){
+  return (typeof v==='string'&&v.length<=40&&!Number.isNaN(Date.parse(v)))?v:'';
+}
+function cleanTimeMap(map){
+  const out={};
+  if(map&&typeof map==='object'&&!Array.isArray(map)){
+    Object.entries(map).slice(0,LIMITS.list).forEach(([k,v])=>{
+      const key=cleanName(k);const t=validIsoTime(v);
+      if(key&&t)out[key]=t;
+    });
+  }
+  return out;
+}
+const TOMBSTONE_KINDS=new Set(['movement','goal','budget','fund']);
+function cleanTombstones(raw){
+  const byTid=new Map();
+  (Array.isArray(raw)?raw.slice(0,LIMITS.tombstones):[]).forEach(t=>{
+    if(!t||typeof t!=='object'||Array.isArray(t)||!TOMBSTONE_KINDS.has(t.kind))return;
+    const deletedAt=validIsoTime(t.deletedAt);if(!deletedAt)return;
+    const id=cleanText(t.id,LIMITS.id).replace(/[<>]/g,'').trim();if(!id)return;
+    const item={
+      tid:cleanText(t.tid,LIMITS.id).replace(/[<>]/g,'').trim()||('tomb-'+id+'-'+deletedAt),
+      kind:t.kind,id,
+      key:String(t.key==null?'':t.key).replace(/[\u0000-\u001F\u007F<>]/g,' ').slice(0,800),
+      /* remaining: cuántas copias de esa huella quedaban tras borrar.
+         Permite limpiar duplicados sin que la copia antigua los
+         resucite, conservando la que se decidió mantener. */
+      remaining:Math.max(0,Math.floor(num(t.remaining))),
+      deletedAt,updatedAt:validIsoTime(t.updatedAt)||deletedAt
+    };
+    const prev=byTid.get(item.tid);
+    if(!prev||item.updatedAt>=prev.updatedAt)byTid.set(item.tid,item);
+  });
+  return Array.from(byTid.values())
+    .sort((a,b)=>a.deletedAt<b.deletedAt?-1:a.deletedAt>b.deletedAt?1:0)
+    .slice(-LIMITS.tombstones);
+}
 function normalizeGoal(g,funds){
   if(!g||typeof g!=='object')return null;
   const name=cleanText(g.name,LIMITS.goalName)||'Objetivo';
   return {id:cleanId(g.id),name,target:Math.max(0,clampMoney(g.target)),saved:Math.max(0,clampMoney(g.saved)),
-    fund:cleanName(g.fund||g.destination||g.owner||funds[0]||'Mateo'),date:parseISO(g.date)?g.date:'',demo:!!g.demo};
+    fund:cleanName(g.fund||g.destination||g.owner||funds[0]||'Mateo'),date:parseISO(g.date)?g.date:'',
+    updatedAt:validIsoTime(g.updatedAt),demo:!!g.demo};
 }
 function normalizeInternal(raw){
   const base=defaultState();if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
@@ -1340,7 +1461,8 @@ function normalizeInternal(raw){
       fromFund:cleanName(m.fromFund||''),toFund:cleanName(m.toFund||''),
       recurring,frequency:recurring?(['weekly','monthly','yearly'].includes(m.frequency)?m.frequency:'monthly'):'',
       recEnd:recurring&&parseISO(m.recEnd)?m.recEnd:'',
-      legacyDestination:/^transfer:[^<>]{1,120}$/.test(legacy)?legacy:'',demo:!!m.demo
+      legacyDestination:/^transfer:[^<>]{1,120}$/.test(legacy)?legacy:'',
+      updatedAt:validIsoTime(m.updatedAt),demo:!!m.demo
     };
   }).filter(Boolean);
   /* Identificadores únicos: con duplicados, editar/borrar tocaría varios
@@ -1402,6 +1524,10 @@ function normalizeInternal(raw){
     balanceAdjustments:cleanMoneyMap(raw.balanceAdjustments),
     goals,
     budgets,destinationsMigrated:raw.destinationsMigrated!==false,
+    tombstones:cleanTombstones(raw.tombstones),
+    budgetUpdatedAt:cleanTimeMap(raw.budgetUpdatedAt),
+    fundAddedAt:Object.fromEntries(Object.entries(cleanTimeMap(raw.fundAddedAt)).filter(([f])=>funds.includes(f))),
+    fundEndDatesUpdatedAt:Object.fromEntries(Object.entries(cleanTimeMap(raw.fundEndDatesUpdatedAt)).filter(([f])=>funds.includes(f))),
     /* Solo campos conocidos: nada de objetos arbitrarios importados
        viviendo en el estado guardado. */
     meta:{started:!!rawMeta.started,demo:!!rawMeta.demo,
@@ -1440,7 +1566,8 @@ function parseBackup(raw){
       fund:String(m.fund||m.destination||m.owner||funds[0]).trim(),
       fromFund:String(m.fromFund||'').trim(),toFund:String(m.toFund||'').trim(),
       recurring,frequency:recurring?(['weekly','monthly','yearly'].includes(m.frequency)?m.frequency:'monthly'):'',
-      recEnd:recurring&&parseISO(m.recEnd)?m.recEnd:'',legacyDestination:String(m.legacyDestination||'').slice(0,140)
+      recEnd:recurring&&parseISO(m.recEnd)?m.recEnd:'',legacyDestination:String(m.legacyDestination||'').slice(0,140),
+      updatedAt:validIsoTime(m.updatedAt)
     };
   }).filter(Boolean);
   const transferGroups=new Map();const normal=[];
@@ -1455,7 +1582,7 @@ function parseBackup(raw){
   transferGroups.forEach((legs,transferId)=>{
     const out=legs.find(x=>x.type==='expense');const inn=legs.find(x=>x.type==='income');
     if(out&&inn){
-      movements.push({id:transferId,date:out.date,desc:out.desc||inn.desc||'Traspaso entre fondos',amount:out.amount,type:'transfer',cat:'Traspaso',source:'Traspaso interno',fund:'',fromFund:out.fund,toFund:inn.fund,recurring:out.recurring===true||inn.recurring===true,frequency:(out.recurring?out.frequency:inn.frequency)||'',recEnd:out.recEnd||inn.recEnd||'',legacyDestination:'transfer:'+transferId});
+      movements.push({id:transferId,date:out.date,desc:out.desc||inn.desc||'Traspaso entre fondos',amount:out.amount,type:'transfer',cat:'Traspaso',source:'Traspaso interno',fund:'',fromFund:out.fund,toFund:inn.fund,recurring:out.recurring===true||inn.recurring===true,frequency:(out.recurring?out.frequency:inn.frequency)||'',recEnd:out.recEnd||inn.recEnd||'',legacyDestination:'transfer:'+transferId,updatedAt:(out.updatedAt||'')>=(inn.updatedAt||'')?(out.updatedAt||''):(inn.updatedAt||'')});
     }else{
       legs.forEach(x=>movements.push(x));
     }
@@ -1468,6 +1595,10 @@ function parseBackup(raw){
     openingBalances:data.openingBalances||{},
     sourceOpeningBalances:data.sourceOpeningBalances||{},balanceAdjustments:data.balanceAdjustments||{},
     goals:data.goals||[],budgets:data.budgets||{},destinationsMigrated:data.destinationsMigrated!==false,
+    tombstones:Array.isArray(data.tombstones)?data.tombstones:[],
+    budgetUpdatedAt:(data.budgetUpdatedAt&&typeof data.budgetUpdatedAt==='object')?data.budgetUpdatedAt:{},
+    fundAddedAt:(data.fundAddedAt&&typeof data.fundAddedAt==='object')?data.fundAddedAt:{},
+    fundEndDatesUpdatedAt:(data.fundEndDatesUpdatedAt&&typeof data.fundEndDatesUpdatedAt==='object')?data.fundEndDatesUpdatedAt:{},
     meta:{started:true,demo:false,demoOpening:{},demoBudgets:{}},
     sync:(raw.sync&&typeof raw.sync==='object'&&!Array.isArray(raw.sync))?raw.sync:{}
   });
@@ -1480,11 +1611,11 @@ function exportData(sourceState){
   const m=[];
   src.movements.forEach(x=>{
     if(x.type==='transfer'){
-      const common={date:x.date,desc:x.desc||'Traspaso entre fondos',amount:round2(x.amount),cat:'Traspaso',source:'Traspaso interno',recurring:x.recurring===true,frequency:x.recurring?x.frequency:'',recEnd:x.recurring?(x.recEnd||''):'',legacyDestination:'transfer:'+x.id};
+      const common={date:x.date,desc:x.desc||'Traspaso entre fondos',amount:round2(x.amount),cat:'Traspaso',source:'Traspaso interno',recurring:x.recurring===true,frequency:x.recurring?x.frequency:'',recEnd:x.recurring?(x.recEnd||''):'',legacyDestination:'transfer:'+x.id,updatedAt:x.updatedAt||''};
       m.push(Object.assign({id:x.id+':out',type:'expense',destination:x.fromFund,owner:x.fromFund},common));
       m.push(Object.assign({id:x.id+':in',type:'income',destination:x.toFund,owner:x.toFund},common));
     }else{
-      m.push({id:x.id,date:x.date,desc:x.desc,amount:round2(x.amount),type:x.type,cat:x.cat,source:x.source,destination:x.fund,owner:x.fund,recurring:x.recurring===true,frequency:x.recurring?x.frequency:'',recEnd:x.recurring?(x.recEnd||''):'',legacyDestination:x.legacyDestination||''});
+      m.push({id:x.id,date:x.date,desc:x.desc,amount:round2(x.amount),type:x.type,cat:x.cat,source:x.source,destination:x.fund,owner:x.fund,recurring:x.recurring===true,frequency:x.recurring?x.frequency:'',recEnd:x.recurring?(x.recEnd||''):'',legacyDestination:x.legacyDestination||'',updatedAt:x.updatedAt||''});
     }
   });
   return {
@@ -1493,12 +1624,16 @@ function exportData(sourceState){
       updatedAt:(src.sync&&typeof src.sync.updatedAt==='string')?src.sync.updatedAt:'',
       revision:Math.max(0,Math.floor(num(src.sync&&src.sync.revision)))},
     data:{version:3,m,i:clone(src.sources),e:clone(src.funds),c:clone(src.categories),
-      openingBalances:clone(src.openingBalances),goals:src.goals.map(g=>({id:g.id,name:g.name,target:g.target,saved:g.saved,date:g.date||'',fund:g.fund,destination:g.fund})),
+      openingBalances:clone(src.openingBalances),goals:src.goals.map(g=>({id:g.id,name:g.name,target:g.target,saved:g.saved,date:g.date||'',fund:g.fund,destination:g.fund,updatedAt:g.updatedAt||''})),
       budgets:clone(src.budgets),destinations:clone(src.funds),
       fundColors:clone(src.fundColors||{}),archivedFunds:clone(src.archivedFunds||[]),
       fundEndDates:clone(src.fundEndDates||{}),
       sourceOpeningBalances:clone(src.sourceOpeningBalances),
-      balanceAdjustments:clone(src.balanceAdjustments),destinationsMigrated:true}
+      balanceAdjustments:clone(src.balanceAdjustments),destinationsMigrated:true,
+      tombstones:clone(src.tombstones||[]),
+      budgetUpdatedAt:clone(src.budgetUpdatedAt||{}),
+      fundAddedAt:clone(src.fundAddedAt||{}),
+      fundEndDatesUpdatedAt:clone(src.fundEndDatesUpdatedAt||{})}
   };
 }
 
@@ -1530,6 +1665,10 @@ function stateHasRealData(sourceState){
   const s=sourceState||{};
   return (Array.isArray(s.movements)&&s.movements.some(m=>m&&!m.demo&&!String(m.id||'').startsWith('demo-')))
     ||(Array.isArray(s.goals)&&s.goals.some(g=>g&&!g.demo&&!String(g.id||'').startsWith('demo-')))
+    /* Un estado solo con marcas de borrado no está vacío: es «borré
+       todo», y adoptar la copia antigua lo resucitaría entero. */
+    ||(Array.isArray(s.tombstones)&&s.tombstones.length>0)
+    ||Object.keys(s.budgets||{}).length>0
     ||Object.values(s.openingBalances||{}).some(v=>num(v)!==0);
 }
 function stripDemoData(sourceState){
@@ -1581,11 +1720,200 @@ function mergeDriveMaps(localMap,remoteMap,newerIsLocal,onConflict){
   });
   return out;
 }
-/* Fusión por unión: ningún movimiento u objetivo desaparece. Si el mismo
-   identificador tiene contenido distinto en cada lado (editado en los
-   dos sitios), se conservan ambas versiones y la de Drive queda marcada
-   para revisarla; los mapas (saldos iniciales, presupuestos…) toman el
-   valor del lado más reciente según updatedAt/revisión. */
+/* ===== Marcas de borrado y fusión sin duplicar =====
+   Causa de los duplicados: la fusión antigua unía solo por
+   identificador. El mismo gasto importado o creado en otro dispositivo
+   con otro id (o renumerado al normalizar, o marcado «(copia de
+   Drive)») entraba otra vez; y sin marcas de borrado, la copia antigua
+   del móvil resucitaba lo borrado en el ordenador cuando ambos lados
+   habían cambiado. Ahora:
+   - mismo id = mismo elemento: gana la versión editada más tarde
+     (updatedAt del elemento; si no hay, el lado más reciente);
+   - ids distintos pero misma huella de contenido: multiconjunto, se
+     conserva el máximo de copias de cada lado, no la suma. Conectar
+     otro dispositivo con los mismos datos no duplica, y dos gastos
+     legítimos iguales que ya conviven en un lado se conservan;
+   - las marcas de borrado viajan en la copia y se aplican al fusionar,
+     por id y por huella con tope de copias restantes. */
+function addTombstone(targetState,kind,id,key,remaining){
+  const now=new Date().toISOString();
+  const item={tid:uid(),kind,id:String(id),key:key||'',
+    remaining:Math.max(0,Math.floor(num(remaining))),deletedAt:now,updatedAt:now};
+  targetState.tombstones=cleanTombstones((targetState.tombstones||[]).concat(item));
+  return item;
+}
+function recordMovementDeletion(targetState,movement){
+  const key=movementContentKey(movement);
+  const remaining=targetState.movements.filter(m=>m.id!==movement.id&&movementContentKey(m)===key).length;
+  return addTombstone(targetState,'movement',movement.id,key,remaining);
+}
+function recordGoalDeletion(targetState,goal){
+  const key=goalContentKey(goal);
+  const remaining=targetState.goals.filter(g=>g.id!==goal.id&&goalContentKey(g)===key).length;
+  return addTombstone(targetState,'goal',goal.id,key,remaining);
+}
+/* Si tras limpiar duplicados la persona apunta a propósito otro gasto
+   igual el mismo día, el tope de la marca sube: es un gasto nuevo, no
+   la copia antigua resucitando. */
+function noteMovementRecreated(targetState,movement){
+  const key=movementContentKey(movement);const now=new Date().toISOString();
+  (targetState.tombstones||[]).forEach(t=>{
+    if(t.kind==='movement'&&t.key===key&&t.id!==movement.id){
+      t.remaining=Math.max(0,Math.floor(num(t.remaining)))+1;t.updatedAt=now;
+    }
+  });
+  const funds=movement.type==='transfer'?[movement.fromFund,movement.toFund]:[movement.fund];
+  funds.forEach(f=>{if(f)clearFundTombstone(targetState,f)});
+}
+function noteGoalRecreated(targetState,goal){
+  const key=goalContentKey(goal);const now=new Date().toISOString();
+  (targetState.tombstones||[]).forEach(t=>{
+    if(t.kind==='goal'&&t.key===key&&t.id!==goal.id){
+      t.remaining=Math.max(0,Math.floor(num(t.remaining)))+1;t.updatedAt=now;
+    }
+  });
+  if(goal.fund)clearFundTombstone(targetState,goal.fund);
+}
+function clearFundTombstone(targetState,fund){
+  targetState.tombstones=(targetState.tombstones||[]).filter(t=>!(t.kind==='fund'&&t.id===fund));
+  targetState.fundAddedAt=targetState.fundAddedAt||{};
+  targetState.fundAddedAt[fund]=new Date().toISOString();
+}
+function mergeTombstoneLists(localList,remoteList){
+  return cleanTombstones((localList||[]).concat(remoteList||[]));
+}
+/* Tope de copias por huella según las marcas: si se borró en dos sitios
+   por separado, manda el tope menor. */
+function tombstoneCaps(tombstones,kind){
+  const caps=new Map();
+  tombstones.forEach(t=>{
+    if(t.kind!==kind||!t.key)return;
+    const prev=caps.get(t.key);
+    if(prev===undefined||t.remaining<prev)caps.set(t.key,t.remaining);
+  });
+  return caps;
+}
+function isCopyMarked(m){return /\(copia de drive\)|\(drive\)/i.test(m.desc||m.name||'')}
+function pickEditedVersion(localItem,remoteItem,newerIsLocal){
+  const lt=localItem.updatedAt||'',rt=remoteItem.updatedAt||'';
+  if(lt&&rt&&lt!==rt)return lt>rt?localItem:remoteItem;
+  if(lt&&!rt)return localItem;
+  if(rt&&!lt)return remoteItem;
+  return newerIsLocal?localItem:remoteItem;
+}
+/* Une dos listas (movimientos u objetivos) sin duplicar ni resucitar.
+   Devuelve {items,added,conflicts,removedByTombstone}. */
+function mergeEntityLists(localItems,remoteItems,options){
+  const keyOf=options.keyOf;
+  const deletedIds=new Set(options.tombstones.filter(t=>t.kind===options.kind).map(t=>t.id));
+  const caps=tombstoneCaps(options.tombstones,options.kind);
+  const localAlive=localItems.filter(x=>!deletedIds.has(x.id));
+  const remoteAlive=remoteItems.filter(x=>!deletedIds.has(x.id));
+  let removedByTombstone=(localItems.length-localAlive.length)+(remoteItems.length-remoteAlive.length);
+  const byId=new Map();
+  let conflicts=0;
+  localAlive.forEach(x=>byId.set(x.id,clone(x)));
+  const remoteOnly=[];
+  remoteAlive.forEach(x=>{
+    const existing=byId.get(x.id);
+    if(!existing){remoteOnly.push(x);return}
+    if(keyOf(existing)===keyOf(x)
+      &&canonicalStringify(Object.assign({},existing,{demo:false,updatedAt:''}))
+        ===canonicalStringify(Object.assign({},x,{demo:false,updatedAt:''})))return;
+    conflicts++;
+    byId.set(x.id,clone(pickEditedVersion(existing,x,options.newerIsLocal)));
+  });
+  const items=Array.from(byId.values());
+  const countByKey=list=>{
+    const counts=new Map();
+    list.forEach(x=>counts.set(keyOf(x),(counts.get(keyOf(x))||0)+1));
+    return counts;
+  };
+  const localCounts=countByKey(items);
+  const remoteCounts=countByKey(remoteAlive);
+  /* Solo entran copias remotas por encima de las que ya hay en local:
+     los mismos datos con otros ids no se suman otra vez. Se prefieren
+     las versiones sin la coletilla de copia antigua. */
+  const quota=new Map();
+  remoteCounts.forEach((count,key)=>{
+    quota.set(key,Math.max(0,count-(localCounts.get(key)||0)));
+  });
+  let added=0;
+  remoteOnly.slice()
+    .sort((a,b)=>(isCopyMarked(a)?1:0)-(isCopyMarked(b)?1:0))
+    .forEach(x=>{
+      const key=keyOf(x);const left=quota.get(key)||0;
+      if(left<=0)return;
+      quota.set(key,left-1);
+      items.push(clone(x));added++;
+    });
+  /* Tope de las marcas de borrado: fuera primero las copias marcadas
+     y las últimas, conservando el orden del resto. */
+  const removeIdx=new Set();
+  const idxByKey=new Map();
+  items.forEach((x,i)=>{
+    const key=keyOf(x);
+    if(!idxByKey.has(key))idxByKey.set(key,[]);
+    idxByKey.get(key).push(i);
+  });
+  idxByKey.forEach((idxs,key)=>{
+    const cap=caps.get(key);
+    if(cap===undefined||idxs.length<=cap)return;
+    idxs.slice()
+      .sort((a,b)=>((isCopyMarked(items[b])?1:0)-(isCopyMarked(items[a])?1:0))||b-a)
+      .slice(0,idxs.length-cap)
+      .forEach(i=>removeIdx.add(i));
+  });
+  removedByTombstone+=removeIdx.size;
+  const capped=items.filter((x,i)=>!removeIdx.has(i));
+  return {items:capped,added,conflicts,removedByTombstone};
+}
+/* Grupos duplicados para la herramienta de Ajustes. Exactos: misma
+   huella completa. Casi exactos: mismo día/importe/tipo/fondo/concepto
+   pero distinta categoría, procedencia o recurrencia. Nada se borra
+   solo: esto solo detecta y ordena para revisar. */
+function findDuplicateGroups(movements){
+  movements=(movements||[]).filter(m=>m&&!m.demo);
+  const exactByKey=new Map();
+  movements.forEach(m=>{
+    const key=movementContentKey(m);
+    if(!exactByKey.has(key))exactByKey.set(key,[]);
+    exactByKey.get(key).push(m);
+  });
+  const groups=[];const inExact=new Set();
+  exactByKey.forEach((list,key)=>{
+    if(list.length<2)return;
+    list.forEach(m=>inExact.add(m.id));
+    groups.push({kind:'exact',key,movements:list.slice()});
+  });
+  const nearByKey=new Map();
+  movements.forEach(m=>{
+    const key=movementNearKey(m);if(!key)return;
+    if(!nearByKey.has(key))nearByKey.set(key,[]);
+    nearByKey.get(key).push(m);
+  });
+  nearByKey.forEach((list,key)=>{
+    if(list.length<2)return;
+    const exactKeys=new Set(list.map(movementContentKey));
+    if(exactKeys.size<2)return; /* ya es grupo exacto */
+    /* Si todos están ya en grupos exactos y no sobra ninguno suelto,
+       el grupo casi exacto no aporta nada nuevo. */
+    if(list.every(m=>inExact.has(m.id)))return;
+    groups.push({kind:'near',key,movements:list.slice()});
+  });
+  const keeperScore=m=>(isCopyMarked(m)?0:2)+((m.desc||'').trim()?1:0);
+  groups.forEach(g=>{
+    g.movements.sort((a,b)=>keeperScore(b)-keeperScore(a)
+      ||String(a.id).localeCompare(String(b.id)));
+    g.keeperId=g.movements[0].id;
+    g.extraCount=g.movements.length-1;
+    g.totalExtra=g.movements.slice(1).reduce((sum,m)=>sum+num(m.amount),0);
+  });
+  groups.sort((a,b)=>(a.kind===b.kind?0:a.kind==='exact'?-1:1)
+    ||String(b.movements[0].date).localeCompare(String(a.movements[0].date))
+    ||b.extraCount-a.extraCount);
+  return groups;
+}
 function mergeDriveStates(localRaw,remoteRaw){
   let local=normalizeInternal(clone(localRaw));
   let remote=normalizeInternal(clone(remoteRaw));
@@ -1596,49 +1924,88 @@ function mergeDriveStates(localRaw,remoteRaw){
   if(!remote.meta.demo&&stateHasRealData(remote))local=normalizeInternal(stripDemoData(local));
   const newerIsLocal=driveNewerSide(local,remote)==='local';
   const newer=newerIsLocal?local:remote,older=newerIsLocal?remote:local;
-  const funds=cleanList(newer.funds.concat(older.funds),newer.funds,LIMITS.funds);
+  let tombstones=mergeTombstoneLists(local.tombstones,remote.tombstones);
+
+  const mergedMovements=mergeEntityLists(local.movements,remote.movements,{
+    kind:'movement',keyOf:movementContentKey,tombstones,newerIsLocal});
+  const mergedGoals=mergeEntityLists(local.goals,remote.goals,{
+    kind:'goal',keyOf:goalContentKey,tombstones,newerIsLocal});
+  conflicts+=mergedMovements.conflicts+mergedGoals.conflicts;
+  const movements=mergedMovements.items;
+  const goals=mergedGoals.items;
+
+  /* Presupuestos: la marca de borrado gana, salvo que el presupuesto se
+     haya vuelto a guardar después de borrarlo (fecha posterior). */
+  const budgetUpdatedAt=Object.assign({},older.budgetUpdatedAt||{},newer.budgetUpdatedAt||{});
+  Object.keys(budgetUpdatedAt).forEach(cat=>{
+    const lt=(local.budgetUpdatedAt||{})[cat]||'',rt=(remote.budgetUpdatedAt||{})[cat]||'';
+    budgetUpdatedAt[cat]=lt>=rt?lt:rt;
+  });
+  const budgets=mergeDriveMaps(local.budgets,remote.budgets,newerIsLocal,()=>{conflicts++});
+  tombstones=tombstones.filter(t=>{
+    if(t.kind!=='budget')return true;
+    if((budgetUpdatedAt[t.id]||'')>t.deletedAt)return false; /* recreado después */
+    delete budgets[t.id];
+    return true;
+  });
+
+  /* Cierre/reactivación de tarjetas por fecha propia, no por el lado
+     más reciente en general: cerrar en el ordenador no se deshace
+     porque el móvil haya editado otra cosa después. */
+  const fundEndDates={};const fundEndDatesUpdatedAt={};
+  const endFunds=new Set([...Object.keys(local.fundEndDates||{}),...Object.keys(remote.fundEndDates||{})]);
+  endFunds.forEach(fund=>{
+    const lt=(local.fundEndDatesUpdatedAt||{})[fund]||'';
+    const rt=(remote.fundEndDatesUpdatedAt||{})[fund]||'';
+    const inLocal=Object.prototype.hasOwnProperty.call(local.fundEndDates||{},fund);
+    const inRemote=Object.prototype.hasOwnProperty.call(remote.fundEndDates||{},fund);
+    let side;
+    if(lt||rt)side=lt>=rt?'local':'remote';
+    else if(inLocal&&inRemote){
+      side=local.fundEndDates[fund]===remote.fundEndDates[fund]?'local':(newerIsLocal?'local':'remote');
+      if(local.fundEndDates[fund]!==remote.fundEndDates[fund])conflicts++;
+    }else side=inLocal?'local':'remote';
+    const src=side==='local'?local:remote;
+    if(Object.prototype.hasOwnProperty.call(src.fundEndDates||{},fund))fundEndDates[fund]=src.fundEndDates[fund];
+    const stamp=side==='local'?lt:rt;
+    if(stamp)fundEndDatesUpdatedAt[fund]=stamp;
+  });
+
+  /* Tarjetas eliminadas (solo vacías): la marca gana salvo recreación
+     posterior o que la tarjeta haya recibido movimientos/objetivos en
+     el otro dispositivo; en ese caso se conserva, nunca se pierde
+     historial por una marca. */
+  const fundAddedAt=Object.assign({},older.fundAddedAt||{},newer.fundAddedAt||{});
+  Object.keys(fundAddedAt).forEach(fund=>{
+    const lt=(local.fundAddedAt||{})[fund]||'',rt=(remote.fundAddedAt||{})[fund]||'';
+    fundAddedAt[fund]=lt>=rt?lt:rt;
+  });
+  let funds=cleanList(newer.funds.concat(older.funds),newer.funds,LIMITS.funds);
+  const openingBalances=mergeDriveMaps(local.openingBalances,remote.openingBalances,newerIsLocal,()=>{conflicts++});
+  const fundColors=mergeDriveMaps(local.fundColors,remote.fundColors,newerIsLocal,()=>{conflicts++});
+  tombstones=tombstones.filter(t=>{
+    if(t.kind!=='fund')return true;
+    if((fundAddedAt[t.id]||'')>t.deletedAt)return false; /* recreada después */
+    const inUse=movements.some(m=>m.type==='transfer'?(m.fromFund===t.id||m.toFund===t.id):m.fund===t.id)
+      ||goals.some(g=>g.fund===t.id)||num(openingBalances[t.id])!==0;
+    if(inUse)return true; /* se conserva la tarjeta; la marca queda por si se vacía */
+    funds=funds.filter(f=>f!==t.id);
+    delete openingBalances[t.id];delete fundColors[t.id];
+    delete fundEndDates[t.id];delete fundEndDatesUpdatedAt[t.id];
+    return true;
+  });
+  if(!funds.length)funds=cleanList(newer.funds,newer.funds,LIMITS.funds);
+
   const categories=cleanList(local.categories.concat(remote.categories),local.categories);
   const sources=cleanList(local.sources.concat(remote.sources),local.sources);
-  const movementKey=m=>canonicalStringify(Object.assign({},m,{id:'',demo:false}));
-  const movements=local.movements.map(m=>clone(m));
-  const byId=new Map(movements.map(m=>[m.id,m]));
-  let addedMovements=0;
-  remote.movements.forEach(m=>{
-    const existing=byId.get(m.id);
-    if(!existing){const copy=clone(m);movements.push(copy);byId.set(copy.id,copy);addedMovements++;return}
-    if(movementKey(existing)===movementKey(m))return;
-    conflicts++;
-    let copyId=m.id+'-drive',n=2;
-    while(byId.has(copyId)){copyId=m.id+'-drive-'+n;n++}
-    const copy=clone(m);copy.id=copyId;
-    copy.desc=cleanText((copy.desc||'Movimiento')+' (copia de Drive)',LIMITS.desc);
-    movements.push(copy);byId.set(copy.id,copy);addedMovements++;
-  });
-  const goalKey=g=>canonicalStringify(Object.assign({},g,{id:'',demo:false}));
-  const goals=local.goals.map(g=>clone(g));
-  const goalById=new Map(goals.map(g=>[g.id,g]));
-  let addedGoals=0;
-  remote.goals.forEach(g=>{
-    const existing=goalById.get(g.id);
-    if(!existing){const copy=clone(g);goals.push(copy);goalById.set(copy.id,copy);addedGoals++;return}
-    if(goalKey(existing)===goalKey(g))return;
-    conflicts++;
-    let copyId=g.id+'-drive',n=2;
-    while(goalById.has(copyId)){copyId=g.id+'-drive-'+n;n++}
-    const copy=clone(g);copy.id=copyId;
-    copy.name=cleanText(copy.name+' (Drive)',LIMITS.goalName);
-    goals.push(copy);goalById.set(copy.id,copy);addedGoals++;
-  });
   const mapConflict=()=>{conflicts++};
   const merged=normalizeInternal({
-    version:3,movements,sources,funds,categories,goals,
-    fundColors:mergeDriveMaps(local.fundColors,remote.fundColors,newerIsLocal,mapConflict),
-    fundEndDates:mergeDriveMaps(local.fundEndDates,remote.fundEndDates,newerIsLocal,mapConflict),
-    openingBalances:mergeDriveMaps(local.openingBalances,remote.openingBalances,newerIsLocal,mapConflict),
+    version:3,movements,sources,funds,categories,goals,budgets,
+    fundColors,fundEndDates,openingBalances,
     sourceOpeningBalances:mergeDriveMaps(local.sourceOpeningBalances,remote.sourceOpeningBalances,newerIsLocal,mapConflict),
     balanceAdjustments:mergeDriveMaps(local.balanceAdjustments,remote.balanceAdjustments,newerIsLocal,mapConflict),
-    budgets:mergeDriveMaps(local.budgets,remote.budgets,newerIsLocal,mapConflict),
     destinationsMigrated:true,
+    tombstones,budgetUpdatedAt,fundAddedAt,fundEndDatesUpdatedAt,
     meta:{started:!!(local.meta.started||remote.meta.started),
       demo:!!(local.meta.demo&&remote.meta.demo),
       demoOpening:(local.meta.demo&&remote.meta.demo)?clone(newer.meta.demoOpening||{}):{},
@@ -1648,8 +2015,12 @@ function mergeDriveStates(localRaw,remoteRaw){
       revision:Math.max(num(local.sync&&local.sync.revision),num(remote.sync&&remote.sync.revision))+1,
       lastDeviceId:''}
   });
-  if(conflicts)warnings.push('Hubo '+conflicts+' conflicto'+(conflicts===1?'':'s')+' entre este dispositivo y Drive: se han conservado ambas versiones cuando era posible y el resto sigue el cambio más reciente. Revisa los elementos marcados «(copia de Drive)» o «(Drive)».');
-  return {state:merged,conflicts,warnings,addedMovements,addedGoals};
+  if(conflicts)warnings.push('Hubo '+conflicts+' conflicto'+(conflicts===1?'':'s')+' entre este dispositivo y Drive: cada elemento editado en los dos sitios se ha quedado con su versión más reciente, sin duplicarlo. Tu estado anterior quedó como copia previa local en Ajustes.');
+  const removed=mergedMovements.removedByTombstone+mergedGoals.removedByTombstone;
+  if(removed)warnings.push('Se han aplicado '+removed+' borrado'+(removed===1?'':'s')+' ya hecho'+(removed===1?'':'s')+' en otro dispositivo, sin resucitar copias antiguas.');
+  return {state:merged,conflicts,warnings,
+    addedMovements:mergedMovements.added,addedGoals:mergedGoals.added,
+    removedByTombstone:removed};
 }
 
 let state=defaultState();
@@ -1661,6 +2032,8 @@ let movementFilters={period:'month',search:'',type:'all',category:'all',referenc
 let movementViewMode={week:'list',month:'list'};
 let movementDraft={mode:'expense',fund:'Mateo',category:'Comida',editingId:''};
 let pendingImport=null;
+let currentDuplicateGroups=[];
+let lastDuplicateCleanup=null;
 let confirmCallback=null;
 let lastSavedAt='';
 let storageInfo={indexedDB:false,mirror:false,persisted:null,source:'sin cargar'};
@@ -2467,7 +2840,7 @@ function renderSettings(){
   $('manageCategories').innerHTML=manageListHTML('category',orderedCategories(),'Nueva categoría');
   $('manageSources').innerHTML=manageListHTML('source',state.sources,'Nueva fuente');
   $('demoSettings').innerHTML=state.meta.demo?'<button class="btn" type="button" data-action="remove-demo">Quitar datos de demostración</button>':'';
-  renderStorageNotice();syncThemeUI();syncPrivacyUI();
+  renderStorageNotice();syncThemeUI();syncPrivacyUI();renderDuplicatesSummary();
 }
 /* Widget: mismos cálculos que las tarjetas de Inicio (balanceForFund y
    monthStats), siempre sobre el mes en curso y sin tocar el estado.
@@ -3031,10 +3404,15 @@ async function applyImport(mode){
   if(mode==='replace'){
     state=preserveRevision(normalizeInternal(imported));
   }else{
-    const existingIds=new Set(state.movements.map(m=>m.id));
-    const additions=imported.movements.filter(m=>!existingIds.has(m.id));
+    /* Combinar sin duplicar: mismo contenido con otro id no entra otra
+       vez, y las marcas de borrado de ambos lados se aplican. */
+    const tombstones=mergeTombstoneLists(state.tombstones,imported.tombstones);
+    const mergedMovements=mergeEntityLists(state.movements,imported.movements,{
+      kind:'movement',keyOf:movementContentKey,tombstones,newerIsLocal:true});
+    const additions={length:mergedMovements.added};
     const hadData=state.movements.length>0||Object.values(state.openingBalances).some(v=>num(v)!==0);
-    state.movements=state.movements.concat(additions);
+    state.movements=mergedMovements.items;
+    state.tombstones=tombstones;
     const previousFunds=new Set(state.funds);
     state.funds=cleanList(state.funds.concat(imported.funds),state.funds);
     imported.funds.forEach(f=>{
@@ -3046,13 +3424,22 @@ async function applyImport(mode){
     state.sources=cleanList(state.sources.concat(imported.sources),state.sources);
     if(!hadData)state.openingBalances=clone(imported.openingBalances);
     state.funds.forEach(f=>{if(!(f in state.openingBalances))state.openingBalances[f]=num(imported.openingBalances[f])});
-    const goalIds=new Set(state.goals.map(g=>g.id));
-    state.goals=state.goals.concat(imported.goals.filter(g=>!goalIds.has(g.id)));
-    Object.entries(imported.budgets).forEach(([cat,limit])=>{if(!(cat in state.budgets))state.budgets[cat]=limit});
+    state.goals=mergeEntityLists(state.goals,imported.goals,{
+      kind:'goal',keyOf:goalContentKey,tombstones,newerIsLocal:true}).items;
+    const budgetTombstones=new Map(tombstones.filter(t=>t.kind==='budget').map(t=>[t.id,t]));
+    Object.entries(imported.budgets).forEach(([cat,limit])=>{
+      const tomb=budgetTombstones.get(cat);
+      const recreated=(imported.budgetUpdatedAt&&imported.budgetUpdatedAt[cat])||'';
+      if(tomb&&!(recreated>tomb.deletedAt))return;
+      if(!(cat in state.budgets))state.budgets[cat]=limit;
+    });
+    state.budgetUpdatedAt=Object.assign({},imported.budgetUpdatedAt||{},state.budgetUpdatedAt||{});
+    state.fundAddedAt=Object.assign({},imported.fundAddedAt||{},state.fundAddedAt||{});
+    state.fundEndDatesUpdatedAt=Object.assign({},imported.fundEndDatesUpdatedAt||{},state.fundEndDatesUpdatedAt||{});
     state.sourceOpeningBalances=Object.assign({},imported.sourceOpeningBalances,state.sourceOpeningBalances);
     state.meta.started=true;state.meta.demo=false;
     state=normalizeInternal(state);
-    toast('Copia combinada: '+additions.length+' movimientos nuevos, sin duplicados por identificador.');
+    toast('Copia combinada: '+additions.length+' movimientos nuevos, sin duplicar los que ya tenías aunque tuvieran otro identificador.');
   }
   const latest=state.movements.map(m=>m.date).sort().pop();
   if(latest)selectedMonth=monthKey(latest);
@@ -3137,11 +3524,16 @@ function renameItem(kind,oldValue,newValue){
     state.goals.forEach(g=>{if(g.fund===oldValue)g.fund=next});
     if(state.fundColors&&oldValue in state.fundColors){state.fundColors[next]=state.fundColors[oldValue];delete state.fundColors[oldValue]}
     if(state.fundEndDates&&oldValue in state.fundEndDates){state.fundEndDates[next]=state.fundEndDates[oldValue];delete state.fundEndDates[oldValue]}
+    if(state.fundAddedAt&&oldValue in state.fundAddedAt){state.fundAddedAt[next]=state.fundAddedAt[oldValue];delete state.fundAddedAt[oldValue]}
+    if(state.fundEndDatesUpdatedAt&&oldValue in state.fundEndDatesUpdatedAt){state.fundEndDatesUpdatedAt[next]=state.fundEndDatesUpdatedAt[oldValue];delete state.fundEndDatesUpdatedAt[oldValue]}
+    (state.tombstones||[]).forEach(t=>{if(t.kind==='fund'&&t.id===oldValue)t.id=next});
     if(state.meta&&state.meta.demoOpening&&oldValue in state.meta.demoOpening){state.meta.demoOpening[next]=state.meta.demoOpening[oldValue];delete state.meta.demoOpening[oldValue]}
     if(selectedFund===oldValue){selectedFund=next;try{localStorage.setItem(LS_SELECTED_FUND,next)}catch(e){}}
   }else if(kind==='category'){
     state.movements.forEach(m=>{if(m.cat===oldValue)m.cat=next});
     if(oldValue in state.budgets){state.budgets[next]=state.budgets[oldValue];delete state.budgets[oldValue]}
+    if(state.budgetUpdatedAt&&oldValue in state.budgetUpdatedAt){state.budgetUpdatedAt[next]=state.budgetUpdatedAt[oldValue];delete state.budgetUpdatedAt[oldValue]}
+    (state.tombstones||[]).forEach(t=>{if(t.kind==='budget'&&t.id===oldValue)t.id=next});
   }else{
     state.movements.forEach(m=>{if(m.source===oldValue)m.source=next});
     if(oldValue in state.sourceOpeningBalances){state.sourceOpeningBalances[next]=state.sourceOpeningBalances[oldValue];delete state.sourceOpeningBalances[oldValue]}
@@ -3171,6 +3563,8 @@ async function confirmCloseFund(){
   }
   await saveSnapshot('antes de cerrar la tarjeta '+fund);
   state.fundEndDates[fund]=end;
+  state.fundEndDatesUpdatedAt=state.fundEndDatesUpdatedAt||{};
+  state.fundEndDatesUpdatedAt[fund]=new Date().toISOString();
   state=normalizeInternal(state);normalizeSelection();
   closeModal('fundCloseModal');
   await persistNow('cerrar tarjeta');renderAll({settings:true});
@@ -3183,6 +3577,7 @@ async function addFundFromForm(){
   if(!name){toast('Escribe el nombre de la nueva tarjeta.');$('newFundName').focus();return}
   if(state.funds.some(x=>x.toLocaleLowerCase('es')===name.toLocaleLowerCase('es'))){toast('Ya tienes una tarjeta con ese nombre.');return}
   state.funds.push(name);
+  clearFundTombstone(state,name);
   state.openingBalances[name]=round2(num($('newFundOpening').value));
   state.fundColors[name]=validFundColor(newFundColor)||nextFundColor(state.funds.map(fundColor));
   state.meta.started=true;
@@ -3215,7 +3610,7 @@ async function saveMovementForm(e){
     fund:mode==='transfer'?'':movementDraft.fund,
     fromFund:mode==='transfer'?$('fromFund').value:'',toFund:mode==='transfer'?$('toFund').value:'',
     recurring,frequency:recurring?$('movFrequency').value:'',recEnd:recurring?$('movRecEnd').value:'',
-    legacyDestination:'',demo:false
+    legacyDestination:'',updatedAt:new Date().toISOString(),demo:false
   };
   if(mode==='transfer'){
     if(movement.fromFund===movement.toFund){toast('El traspaso necesita dos fondos distintos.');return}
@@ -3230,7 +3625,7 @@ async function saveMovementForm(e){
       if(mode!=='income'&&old.type==='income'&&mode==='expense')movement.source=old.source||'Sin especificar';
       state.movements[index]=movement;
     }
-  }else state.movements.push(movement);
+  }else{noteMovementRecreated(state,movement);state.movements.push(movement)}
   state.meta.started=true;
   selectedMonth=monthKey(date);
   closeModal('movementModal');await persistNow(movementDraft.editingId?'editar movimiento':'añadir movimiento');
@@ -3240,10 +3635,128 @@ function deleteMovement(id){
   const m=state.movements.find(x=>x.id===id);if(!m)return;
   confirmAction({
     title:'Eliminar movimiento',
-    message:'Se eliminará «'+movementTitle(m)+'» del '+formatDate(m.date)+'. Esta acción no se puede deshacer desde la lista.',
+    message:'Se eliminará «'+movementTitle(m)+'» del '+formatDate(m.date)+' y el borrado se sincronizará con tus otros dispositivos para que no reaparezca desde una copia antigua.',
     confirmText:'Eliminar',danger:true,
-    onConfirm:async()=>{state.movements=state.movements.filter(x=>x.id!==id);await persistNow('eliminar movimiento');renderAll();toast('Movimiento eliminado.')}
+    onConfirm:async()=>{
+      if(!m.demo)recordMovementDeletion(state,m);
+      state.movements=state.movements.filter(x=>x.id!==id);
+      state=normalizeInternal(state);
+      await persistNow('eliminar movimiento');renderAll();toast('Movimiento eliminado.');
+    }
   });
+}
+/* ===== Herramienta «Revisar duplicados» (Ajustes) =====
+   Detecta, enseña y deja elegir; nunca borra sola. Al limpiar guarda
+   copia previa, deja marcas de borrado que se sincronizan a Drive y
+   permite deshacer en la misma sesión. */
+function duplicateTypeLabel(m){
+  return m.type==='income'?'Ingreso':m.type==='transfer'?'Traspaso':'Gasto';
+}
+function renderDuplicatesSummary(){
+  const box=$('duplicatesSummary');if(!box)return;
+  const groups=findDuplicateGroups(state.movements);
+  const exact=groups.filter(g=>g.kind==='exact');
+  const near=groups.filter(g=>g.kind==='near');
+  const extras=groups.reduce((sum,g)=>sum+g.extraCount,0);
+  box.innerHTML=groups.length
+    ?'<span class="pill"><strong>'+groups.length+'</strong> grupo'+(groups.length===1?'':'s')+' posible'+(groups.length===1?'':'s')+'</span>'
+      +'<span class="pill"><strong>'+exact.length+'</strong> exacto'+(exact.length===1?'':'s')+'</span>'
+      +'<span class="pill"><strong>'+near.length+'</strong> casi exacto'+(near.length===1?'':'s')+'</span>'
+      +'<span class="pill"><strong>'+extras+'</strong> copia'+(extras===1?'':'s')+' extra en total</span>'
+    :'<span class="pill">Sin duplicados detectados en '+state.movements.length+' movimientos</span>';
+  const open=$('openDuplicatesBtn');if(open)open.disabled=!groups.length;
+  const undo=$('undoDuplicatesBtn');if(undo)undo.hidden=!lastDuplicateCleanup;
+}
+function openDuplicates(){
+  currentDuplicateGroups=findDuplicateGroups(state.movements);
+  const groups=currentDuplicateGroups;
+  const exact=groups.filter(g=>g.kind==='exact').length;
+  $('duplicatesHint').textContent=groups.length
+    ?'Marca los grupos que sean duplicados de verdad y elige en cada uno cuál se conserva. Se eliminarán solo las copias extra de los grupos marcados.'
+    :'No se han detectado movimientos duplicados.';
+  $('duplicatesModalSummary').innerHTML=groups.length
+    ?'<span class="pill"><strong>'+groups.length+'</strong> grupos</span><span class="pill"><strong>'+exact+'</strong> exactos (marcados)</span><span class="pill"><strong>'+(groups.length-exact)+'</strong> casi exactos (sin marcar)</span>'
+    :'';
+  const shown=groups.slice(0,200);
+  $('duplicatesList').innerHTML=shown.map((g,gi)=>{
+    const first=g.movements[0];
+    const title=movementTitle(first);
+    return '<div class="dup-group '+(g.kind==='near'?'near':'')+'">'
+      +'<div class="dup-group-head"><label><input type="checkbox" data-dup-group="'+gi+'" '+(g.kind==='exact'?'checked':'')+'>'
+      +'<span>'+esc(title)+' · '+money(first.amount)+'<div class="hint" style="font-weight:500">'+esc(duplicateTypeLabel(first))+' · '+esc(formatDate(first.date))+' · '+g.movements.length+' copias · sobran '+g.extraCount+' ('+money(g.totalExtra)+')'+(g.movements.some(isCopyMarked)?' · incluye copia marcada «(copia de Drive)»':'')+'</div></span></label>'
+      +'<span class="dup-badge '+(g.kind==='near'?'near':'')+'">'+(g.kind==='exact'?'Exacto':'Casi exacto')+'</span></div>'
+      +g.movements.map(m=>'<label class="dup-item"><input type="radio" name="dup-keep-'+gi+'" value="'+esc(m.id)+'" '+(m.id===g.keeperId?'checked':'')+' aria-label="Conservar esta copia">'
+        +'<span><strong>'+esc(movementTitle(m))+'</strong> · '+money(m.amount)
+        +'<div class="dup-meta">'+esc(formatDate(m.date))+' · '+esc(duplicateTypeLabel(m))+' · '
+        +esc(m.type==='transfer'?m.fromFund+' → '+m.toFund:m.fund)
+        +' · '+esc(m.cat)+' · '+esc(m.source)
+        +(m.desc?' · «'+esc(m.desc)+'»':' · sin descripción')
+        +(isCopyMarked(m)?' · marcada como copia de Drive':'')
+        +'</div></span><span class="dup-keep">Conservar</span></label>').join('')
+      +'</div>';
+  }).join('')+(groups.length>shown.length
+    ?'<p class="hint">Se enseñan los primeros '+shown.length+' grupos de '+groups.length+'. Limpia estos y vuelve a revisar para ver el resto.</p>':'');
+  openModal('duplicatesModal');
+}
+function collectDuplicateExtras(){
+  const extras=[];let selectedGroups=0;
+  currentDuplicateGroups.slice(0,200).forEach((g,gi)=>{
+    const box=document.querySelector('[data-dup-group="'+gi+'"]');
+    if(!box||!box.checked)return;
+    const keep=document.querySelector('input[name="dup-keep-'+gi+'"]:checked');
+    const keeperId=keep?keep.value:g.keeperId;
+    const groupExtras=g.movements.filter(m=>m.id!==keeperId);
+    if(groupExtras.length){selectedGroups++;extras.push(...groupExtras)}
+  });
+  /* Un movimiento puede salir en un grupo exacto y en uno casi exacto:
+     se elimina una sola vez. */
+  const seen=new Set();
+  return {selectedGroups,extras:extras.filter(m=>!seen.has(m.id)&&seen.add(m.id))};
+}
+async function deleteSelectedDuplicates(){
+  const {selectedGroups,extras}=collectDuplicateExtras();
+  if(!extras.length){toast('Marca al menos un grupo duplicado para limpiar.');return}
+  const total=extras.reduce((sum,m)=>sum+num(m.amount),0);
+  closeModal('duplicatesModal');
+  confirmAction({
+    title:'Eliminar copias duplicadas',
+    message:'Se eliminarán '+extras.length+' copia'+(extras.length===1?'':'s')+' extra de '+selectedGroups+' grupo'+(selectedGroups===1?'':'s')+' ('+moneyText(total)+' en total), conservando una de cada grupo. Antes se guarda una copia previa, podrás deshacerlo y el borrado se sincronizará a Drive para que una copia antigua no las resucite.',
+    confirmText:'Eliminar copias',danger:true,
+    onConfirm:async()=>{
+      await saveSnapshot('antes de limpiar duplicados');
+      const extraIds=new Set(extras.map(m=>m.id));
+      const countByKey=new Map();const extraByKey=new Map();
+      state.movements.forEach(m=>{
+        const key=movementContentKey(m);
+        countByKey.set(key,(countByKey.get(key)||0)+1);
+        if(extraIds.has(m.id))extraByKey.set(key,(extraByKey.get(key)||0)+1);
+      });
+      const tids=extras.map(m=>{
+        const key=movementContentKey(m);
+        const remaining=(countByKey.get(key)||0)-(extraByKey.get(key)||0);
+        return addTombstone(state,'movement',m.id,key,remaining).tid;
+      });
+      lastDuplicateCleanup={movements:extras.map(m=>clone(m)),tids};
+      state.movements=state.movements.filter(m=>!extraIds.has(m.id));
+      state=normalizeInternal(state);
+      await persistNow('limpiar duplicados');
+      renderAll({settings:true});
+      toast(extras.length+' copia'+(extras.length===1?'':'s')+' duplicada'+(extras.length===1?'':'s')+' eliminada'+(extras.length===1?'':'s')+'. Puedes deshacerlo en Ajustes → Revisar duplicados.');
+    }
+  });
+}
+async function undoDuplicateCleanup(){
+  if(!lastDuplicateCleanup)return;
+  const {movements,tids}=lastDuplicateCleanup;
+  const tidSet=new Set(tids);
+  state.tombstones=(state.tombstones||[]).filter(t=>!tidSet.has(t.tid));
+  const existing=new Set(state.movements.map(m=>m.id));
+  movements.forEach(m=>{if(!existing.has(m.id))state.movements.push(clone(m))});
+  lastDuplicateCleanup=null;
+  state=normalizeInternal(state);
+  await persistNow('deshacer limpieza de duplicados');
+  renderAll({settings:true});
+  toast('Limpieza deshecha: las copias han vuelto.');
 }
 /* ===== Google Drive: inicio de sesión y sincronización =====
    Google Identity Services (token client) con un único permiso,
@@ -3270,20 +3783,55 @@ function driveLastSyncText(){
   const meta=readDriveMeta();
   return meta.lastSyncAt?('Última sincronización: '+formatDateTime(meta.lastSyncAt)+'.'):'Todavía no se ha sincronizado.';
 }
+function driveHasPendingChanges(){
+  const meta=readDriveMeta();
+  if(!meta.connected||!meta.baseFingerprint)return false;
+  try{return stateFingerprint(state)!==meta.baseFingerprint}catch(e){return false}
+}
 function renderDriveStatus(){
   const box=$('driveStatus');if(!box)return;
   const meta=readDriveMeta();
-  box.dataset.state=driveUi.kind;
-  $('driveStatusTitle').textContent=driveUi.title;
-  $('driveStatusText').textContent=driveUi.text;
+  const pending=driveHasPendingChanges();
+  let kind=driveUi.kind,title=driveUi.title,text=driveUi.text;
+  /* Estado claro siempre: sincronizado, cambios pendientes o
+     reconectar Google. Una sesión caducada nunca se disfraza de
+     sincronizado. */
+  if(meta.connected&&!driveBusy&&kind!=='error'){
+    if(!driveAccessToken&&kind!=='busy'){
+      kind='warn';title='Reconectar Google';
+      text=(pending?'Tienes cambios en este dispositivo sin sincronizar. ':'')
+        +'La sesión de Google caducó o necesita tu confirmación: pulsa «Reconectar con Google» o «Sincronizar ahora» para subir y bajar cambios. '+driveLastSyncText();
+    }else if(pending&&kind==='ok'){
+      kind='warn';title='Cambios pendientes de sincronizar';
+      text='Hay cambios en este dispositivo que aún no están en Drive. Se subirán solos en unos segundos o pulsa «Sincronizar ahora». '+driveLastSyncText();
+    }
+  }
+  box.dataset.state=kind;
+  $('driveStatusTitle').textContent=title;
+  $('driveStatusText').textContent=text;
   $('driveBadge').textContent=driveAccessToken?'Google Drive · Conectado'
     :(meta.connected?'Google Drive · Sesión por renovar':'Google Drive · Sin backend propio');
   const connect=$('driveConnectBtn'),sync=$('driveSyncBtn'),disconnect=$('driveDisconnectBtn');
   connect.hidden=!!driveAccessToken;
   connect.textContent=meta.connected?'Reconectar con Google':'Conectar con Google';
-  sync.hidden=!driveAccessToken;
+  /* «Sincronizar ahora» siempre visible si ya conectaste alguna vez:
+     fuerza bajada y subida, renovando la sesión si hace falta. */
+  sync.hidden=!driveAccessToken&&!meta.connected;
   disconnect.hidden=!driveAccessToken&&!meta.connected;
   [connect,sync,disconnect].forEach(btn=>{btn.disabled=driveBusy});
+  const pill=$('drivePill');
+  if(pill){
+    pill.hidden=!meta.connected;
+    pill.dataset.state=kind;
+    $('drivePillText').textContent=!meta.connected?'Drive'
+      :driveBusy||kind==='busy'?'Sincronizando…'
+      :!driveAccessToken?'Reconectar Google'
+      :pending?'Cambios pendientes'
+      :kind==='error'?'Drive: revisar'
+      :'Sincronizado';
+    pill.title=title+(text?' — '+text:'');
+    pill.setAttribute('aria-label','Google Drive: '+$('drivePillText').textContent);
+  }
 }
 function setDriveStatus(kind,title,text){
   driveUi={kind,title,text};renderDriveStatus();
@@ -3496,7 +4044,9 @@ async function remoteUnchangedSince(file){
   return true;
 }
 function driveOkStatus(extraText,warn){
-  setDriveStatus(warn?'warn':'ok',warn?'Sincronizado, con algo que revisar':'Conectado y sincronizado',
+  const pending=driveHasPendingChanges();
+  setDriveStatus(warn||pending?'warn':'ok',
+    pending?'Cambios pendientes de sincronizar':warn?'Sincronizado, con algo que revisar':'Conectado y sincronizado',
     driveLastSyncText()+' Copia privada «'+DRIVE_SYNC.fileName+'» en tu Drive.'+(extraText?' '+extraText:''));
 }
 async function syncDriveOnce(interactive,reason){
@@ -3521,7 +4071,10 @@ async function syncDriveOnce(interactive,reason){
      (misma fecha/revisión de archivo) y este dispositivo tampoco,
      no hace falta descargar nada; si solo cambió este dispositivo,
      se sube directamente. */
-  if(!extras.length&&meta.fileId===primary.id&&meta.baseFingerprint
+  /* «Sincronizar ahora» y conectar fuerzan descarga y reconciliación
+     completas, sin atajo por metadatos. */
+  if(reason!=='manual'&&reason!=='connect'
+    &&!extras.length&&meta.fileId===primary.id&&meta.baseFingerprint
     &&meta.baseRemoteModifiedTime&&meta.baseRemoteModifiedTime===primary.modifiedTime
     &&(!meta.baseRemoteHeadRevisionId||!primary.headRevisionId
       ||meta.baseRemoteHeadRevisionId===primary.headRevisionId)){
@@ -3549,7 +4102,7 @@ async function syncDriveOnce(interactive,reason){
       const extraState=await downloadDriveState(extra);
       const mergedExtras=mergeDriveStates(remoteState,extraState);
       remoteState=mergedExtras.state;
-      warnings.push('Había más de una copia en Drive y se han combinado sin borrar movimientos.');
+      warnings.push('Había más de una copia en Drive y se han combinado sin duplicar movimientos equivalentes.');
     }catch(error){
       warnings.push('Había una copia extra en Drive que no se pudo leer y se ha ignorado; la principal está a salvo.');
     }
@@ -3592,7 +4145,7 @@ async function syncDriveOnce(interactive,reason){
     if(interactive)toast('Sincronizado con Google Drive.');
     return 'done';
   }
-  /* merge / merge-conflict: unión sin perder movimientos. */
+  /* merge / merge-conflict: unión por contenido, sin duplicar ni resucitar borrados. */
   const merged=mergeDriveStates(state,remoteState);
   if(merged.state.meta.demo)throw driveError('Datos de demostración.','demo');
   await saveSnapshot('antes de combinar con Google Drive');
@@ -3619,7 +4172,7 @@ async function syncDriveOnce(interactive,reason){
   const detail=(merged.addedMovements?'Se han incorporado '+merged.addedMovements+' movimientos de Drive. ':'')
     +'Tu estado anterior quedó como copia previa local en Ajustes. '+allWarnings.join(' ');
   driveOkStatus(detail,merged.conflicts>0||warnings.length>0);
-  if(merged.conflicts)toast('Conflicto con Drive resuelto sin borrar datos. Revisa los elementos marcados.');
+  if(merged.conflicts)toast('Conflicto con Drive resuelto sin duplicar. Si ves repetidos de antes, revísalos en Ajustes → Revisar duplicados.');
   else if(interactive||merged.addedMovements)toast('Sincronizado con Google Drive.');
   return 'done';
 }
@@ -3643,7 +4196,9 @@ async function syncDrive(options){
     if(code==='auth'||code==='auth_timeout'){
       driveAccessToken='';driveTokenExpiresAt=0;
       if(!opts.interactive)driveAuthBlockedUntil=Date.now()+10*60*1000;
-      setDriveStatus('warn','Sesión de Google caducada',friendlyDriveError(error)+' '+driveLastSyncText());
+      setDriveStatus('warn','Reconectar Google',
+        (driveHasPendingChanges()?'Tienes cambios sin sincronizar. ':'')
+        +friendlyDriveError(error)+' '+driveLastSyncText());
     }else if(code==='demo'){
       setDriveStatus('warn','Demostración no sincronizada',friendlyDriveError(error));
     }else{
@@ -3688,9 +4243,27 @@ document.addEventListener('mi-dinero:changed',()=>{
   if(driveSuppressChange)return;
   if(document.documentElement.dataset.hatchView==='widget')return;
   if(!readDriveMeta().connected)return;
+  renderDriveStatus();
   if(driveBusy){drivePending=true;return}
   scheduleDriveSync(1800);
 });
+/* Al volver a la app (móvil que la tenía en segundo plano) se comprueba
+   Drive para descargar lo hecho en el otro dispositivo, sin esperar a
+   editar algo. Con freno de 20 s para no machacar a Google. */
+let lastDriveForegroundCheck=0;
+function driveForegroundCheck(){
+  if(document.documentElement.dataset.hatchView==='widget')return;
+  if(!readDriveMeta().connected||driveBusy)return;
+  const now=Date.now();
+  if(now-lastDriveForegroundCheck<20000)return;
+  lastDriveForegroundCheck=now;
+  scheduleDriveSync(250);
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='visible')driveForegroundCheck();
+});
+window.addEventListener('pageshow',driveForegroundCheck);
+window.addEventListener('focus',driveForegroundCheck);
 window.addEventListener('online',()=>{
   if(readDriveMeta().connected)scheduleDriveSync(600);
 });
@@ -3750,12 +4323,12 @@ function bindEvents(){
       const cat=saveBudget.dataset.saveBudget;const input=$$('.budget-limit-input').find(x=>x.dataset.category===cat);
       const limit=round2(num(input&&input.value));
       if(!(limit>0)){toast('El límite debe ser mayor que cero.');return}
-      state.budgets[cat]=limit;if(input)delete input.dataset.dirty;await persistNow('editar presupuesto');renderPlanning();toast('Presupuesto actualizado.');return;
+      state.budgets[cat]=limit;state.budgetUpdatedAt=state.budgetUpdatedAt||{};state.budgetUpdatedAt[cat]=new Date().toISOString();state.tombstones=(state.tombstones||[]).filter(t=>!(t.kind==='budget'&&t.id===cat));if(input)delete input.dataset.dirty;await persistNow('editar presupuesto');renderPlanning();toast('Presupuesto actualizado.');return;
     }
     const deleteBudget=e.target.closest('[data-delete-budget]');
     if(deleteBudget){
       const cat=deleteBudget.dataset.deleteBudget;
-      confirmAction({title:'Eliminar presupuesto',message:'Se eliminará el presupuesto de '+cat+'. Los movimientos no se tocan.',confirmText:'Eliminar',danger:true,onConfirm:async()=>{delete state.budgets[cat];await persistNow('eliminar presupuesto');renderPlanning();toast('Presupuesto eliminado.')}});
+      confirmAction({title:'Eliminar presupuesto',message:'Se eliminará el presupuesto de '+cat+'. Los movimientos no se tocan.',confirmText:'Eliminar',danger:true,onConfirm:async()=>{addTombstone(state,'budget',cat,'',0);delete state.budgets[cat];state=normalizeInternal(state);await persistNow('eliminar presupuesto');renderPlanning();toast('Presupuesto eliminado. El borrado se sincronizará.')}});
       return;
     }
     const addGoal=e.target.closest('[data-add-goal]');
@@ -3763,7 +4336,7 @@ function bindEvents(){
       const goal=state.goals.find(g=>g.id===addGoal.dataset.addGoal);const input=$$('.goal-contribution-input').find(x=>x.dataset.goalId===addGoal.dataset.addGoal);
       const amount=round2(num(input&&input.value));
       if(!goal||!(amount>0)){toast('Introduce una aportación mayor que cero.');return}
-      goal.saved=round2(goal.saved+amount);if(input){input.value='';delete input.dataset.dirty}await persistNow('aportación a objetivo');renderPlanning();toast('Aportación añadida al objetivo.');return;
+      goal.saved=round2(goal.saved+amount);goal.updatedAt=new Date().toISOString();if(input){input.value='';delete input.dataset.dirty}await persistNow('aportación a objetivo');renderPlanning();toast('Aportación añadida al objetivo.');return;
     }
     const editGoal=e.target.closest('[data-edit-goal]');
     if(editGoal){
@@ -3778,7 +4351,7 @@ function bindEvents(){
     const deleteGoal=e.target.closest('[data-delete-goal]');
     if(deleteGoal){
       const g=state.goals.find(x=>x.id===deleteGoal.dataset.deleteGoal);if(!g)return;
-      confirmAction({title:'Eliminar objetivo',message:'Se eliminará «'+g.name+'». El dinero de tus fondos no cambia.',confirmText:'Eliminar',danger:true,onConfirm:async()=>{state.goals=state.goals.filter(x=>x.id!==g.id);await persistNow('eliminar objetivo');renderPlanning();toast('Objetivo eliminado.')}});
+      confirmAction({title:'Eliminar objetivo',message:'Se eliminará «'+g.name+'». El dinero de tus fondos no cambia.',confirmText:'Eliminar',danger:true,onConfirm:async()=>{if(!g.demo)recordGoalDeletion(state,g);state.goals=state.goals.filter(x=>x.id!==g.id);state=normalizeInternal(state);await persistNow('eliminar objetivo');renderPlanning();toast('Objetivo eliminado. El borrado se sincronizará.')}});
       return;
     }
     const rename=e.target.closest('[data-rename]');
@@ -3817,6 +4390,8 @@ function bindEvents(){
          fusión con una copia anterior de Drive, que aún guarda la
          fecha de cierre, no vuelve a cerrar la tarjeta. */
       state.fundEndDates[fund]='';
+      state.fundEndDatesUpdatedAt=state.fundEndDatesUpdatedAt||{};
+      state.fundEndDatesUpdatedAt[fund]=new Date().toISOString();
       state=normalizeInternal(state);normalizeSelection();
       await persistNow('reactivar tarjeta');renderAll({settings:true});
       toast('Tarjeta «'+fund+'» reactivada. Vuelve a aparecer en Inicio.');
@@ -3830,8 +4405,11 @@ function bindEvents(){
         message:'«'+fund+'» no tiene movimientos, objetivos ni saldo inicial, así que se puede eliminar sin perder historial. Las tarjetas con historial se cierran con fecha, no se eliminan.',
         confirmText:'Eliminar',danger:true,
         onConfirm:async()=>{
+          addTombstone(state,'fund',fund,'',0);
           state.funds=state.funds.filter(f=>f!==fund);
           delete state.openingBalances[fund];delete state.fundColors[fund];delete state.fundEndDates[fund];
+          if(state.fundAddedAt)delete state.fundAddedAt[fund];
+          if(state.fundEndDatesUpdatedAt)delete state.fundEndDatesUpdatedAt[fund];
           state=normalizeInternal(state);normalizeSelection();
           await persistNow('eliminar tarjeta vacía');renderAll({settings:true});toast('Tarjeta «'+fund+'» eliminada.');
         }
@@ -3869,20 +4447,28 @@ function bindEvents(){
   $('budgetForm').addEventListener('submit',async e=>{
     e.preventDefault();const cat=$('budgetCategory').value;const limit=round2(num($('budgetLimit').value));
     if(!cat||!(limit>0)){toast('Revisa la categoría y el límite.');return}
-    state.budgets[cat]=limit;$('budgetLimit').value='';await persistNow('guardar presupuesto');renderPlanning();toast('Presupuesto guardado.');
+    state.budgets[cat]=limit;state.budgetUpdatedAt=state.budgetUpdatedAt||{};state.budgetUpdatedAt[cat]=new Date().toISOString();state.tombstones=(state.tombstones||[]).filter(t=>!(t.kind==='budget'&&t.id===cat));$('budgetLimit').value='';await persistNow('guardar presupuesto');renderPlanning();toast('Presupuesto guardado.');
   });
   $('goalForm').addEventListener('submit',async e=>{
     e.preventDefault();
     const id=$('goalId').value;const name=cleanText($('goalName').value,LIMITS.goalName);const target=round2(num($('goalTarget').value));const saved=round2(num($('goalSaved').value));
     if(!name||!(target>0)||saved<0){toast('Revisa los datos del objetivo.');return}
     if(!$('goalFund').value){toast('No tienes ninguna tarjeta activa para el objetivo. Reactiva una o añade una nueva en Ajustes.');return}
-    const goal={id:id||uid(),name,target,saved,fund:$('goalFund').value,date:$('goalDate').value||'',demo:false};
+    const goal={id:id||uid(),name,target,saved,fund:$('goalFund').value,date:$('goalDate').value||'',updatedAt:new Date().toISOString(),demo:false};
     if(id){const i=state.goals.findIndex(g=>g.id===id);if(i>=0){goal.demo=!!state.goals[i].demo;state.goals[i]=goal}}
-    else state.goals.push(goal);
+    else{noteGoalRecreated(state,goal);state.goals.push(goal)}
     e.target.reset();$('goalId').value='';$('goalSaved').value='0';$('goalSubmit').textContent='Añadir objetivo';$('goalCancel').hidden=true;
     await persistNow('guardar objetivo');renderPlanning();toast('Objetivo guardado.');
   });
   $('goalCancel').onclick=()=>{$('goalForm').reset();$('goalId').value='';$('goalSaved').value='0';$('goalSubmit').textContent='Añadir objetivo';$('goalCancel').hidden=true;renderPlanning()};
+  $('openDuplicatesBtn').onclick=openDuplicates;
+  $('undoDuplicatesBtn').onclick=undoDuplicateCleanup;
+  $('deleteDuplicatesBtn').onclick=deleteSelectedDuplicates;
+  $('drivePill').onclick=()=>{
+    const meta=readDriveMeta();
+    if(meta.connected&&!driveAccessToken){driveAuthBlockedUntil=0;syncDrive({interactive:true,reason:'manual'})}
+    else setSection('settings');
+  };
   $('driveConnectBtn').onclick=()=>{driveAuthBlockedUntil=0;syncDrive({interactive:true,reason:'connect'})};
   $('driveSyncBtn').onclick=()=>{driveAuthBlockedUntil=0;syncDrive({interactive:true,reason:'manual'})};
   $('driveDisconnectBtn').onclick=disconnectDrive;
