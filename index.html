@@ -356,6 +356,35 @@ body.privacy-on .cal-day{background:var(--panel2)}
 .inline-form .field{flex:1 1 150px}
 .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .form-grid .full{grid-column:1/-1}
+.goal-card{border:1px solid var(--border);background:var(--panel);border-radius:20px;padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.goal-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:13px 0}
+.goal-stat{background:var(--panel2);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
+.goal-stat b{display:block;font-size:1.02rem;font-variant-numeric:tabular-nums}
+.goal-stat span{font-size:.74rem;color:var(--muted)}
+.goal-chart{background:var(--panel2);border:1px solid var(--border);border-radius:16px;padding:8px 6px 2px;margin:12px 0}
+.goal-chart svg{width:100%;height:auto;display:block}
+.goal-line{fill:none;stroke:var(--muted2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.55}
+.goal-line-done{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.goal-dot{fill:var(--accent)}
+.goal-here{fill:var(--accent);stroke:var(--panel);stroke-width:3}
+.goal-chart-label{fill:var(--muted);font-size:19px;font-weight:700}
+body.privacy-on .goal-chart{filter:blur(5px)}
+.goal-sheet{border:1px solid var(--border);border-radius:15px;overflow:hidden;margin-top:12px}
+.goal-sheet-head,.goal-sheet-row{display:grid;grid-template-columns:52px 92px 1fr 1fr 1fr 44px;gap:8px;align-items:center;padding:8px 12px;font-size:.86rem;font-variant-numeric:tabular-nums}
+.goal-sheet-head{background:var(--panel3);color:var(--muted);font-weight:800;font-size:.74rem;text-transform:uppercase;letter-spacing:.04em}
+.goal-sheet-rows{max-height:264px;overflow:auto}
+.goal-sheet-row{border-top:1px solid var(--border)}
+.goal-sheet-row.done{color:var(--muted)}
+.goal-sheet-row.now{background:color-mix(in srgb,var(--accent) 10%,transparent);font-weight:750}
+.goal-check{width:34px;height:34px;min-height:34px;border-radius:50%;border:2px solid var(--border-strong);background:transparent;color:var(--accent-ink);font-weight:900;padding:0;justify-self:center}
+.goal-check.done{background:var(--accent);border-color:var(--accent)}
+.goal-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:13px}
+.goal-actions .btn{flex:1 1 auto}
+@media (max-width:760px){
+  .goal-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .goal-sheet-head,.goal-sheet-row{grid-template-columns:40px 1fr 1fr 1fr 40px;padding:8px 9px;font-size:.8rem}
+  .goal-sheet .goal-col-date{display:none}
+}
 .settings-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:18px}
 .data-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
 .data-actions .btn{padding:16px;border-radius:17px}
@@ -546,10 +575,10 @@ body.privacy-on .amount-svg{filter:blur(4px)}
   .segmented button{padding:9px 4px;min-width:0;font-size:.92rem}
   .bottom-nav{
     position:fixed;left:10px;right:10px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));z-index:50;
-    display:grid;grid-template-columns:1fr 1.28fr .82fr 1.28fr 1.28fr .92fr;align-items:end;padding:8px 6px;border:1px solid var(--border);
+    display:grid;grid-template-columns:1fr 1.18fr 1.18fr .8fr 1.18fr 1.18fr .9fr;align-items:end;padding:8px 6px;border:1px solid var(--border);
     border-radius:24px;background:var(--nav);backdrop-filter:blur(20px);box-shadow:0 18px 45px rgba(0,0,0,.28);
   }
-  .bottom-nav button{border:0;background:transparent;color:var(--muted);display:grid;justify-items:center;gap:3px;padding:7px 1px;border-radius:16px;font-size:.6rem;letter-spacing:-.02em;font-weight:720;min-height:52px;min-width:0}
+  .bottom-nav button{border:0;background:transparent;color:var(--muted);display:grid;justify-items:center;gap:3px;padding:7px 1px;border-radius:16px;font-size:.57rem;letter-spacing:-.02em;font-weight:720;min-height:52px;min-width:0}
   .bottom-nav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bottom-nav button svg{width:22px;height:22px}
   .bottom-nav button.active{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
@@ -915,24 +944,44 @@ html[data-hatch-size="large"] .w-empty p{font-size:14px;line-height:20px;max-wid
           </form>
         </article>
         <article class="panel">
-          <div class="panel-head"><div><h2>Objetivos de ahorro</h2><p class="hint">Cada objetivo queda vinculado a un fondo.</p></div></div>
-          <div class="plan-list" id="goalsList"></div>
-          <form id="goalForm" style="margin-top:18px">
-            <input type="hidden" id="goalId">
-            <div class="form-grid">
-              <div class="field full"><label for="goalName">Nombre</label><input id="goalName" required maxlength="80" placeholder="Ej.: Viaje, bici, fondo de emergencia"></div>
-              <div class="field"><label for="goalTarget">Cantidad objetivo (€)</label><input id="goalTarget" type="number" min="0.01" step="0.01" required inputmode="decimal"></div>
-              <div class="field"><label for="goalSaved">Ya ahorrado (€)</label><input id="goalSaved" type="number" min="0" step="0.01" value="0" required inputmode="decimal"></div>
-              <div class="field"><label for="goalFund">Fondo</label><select id="goalFund" required></select></div>
-              <div class="field"><label for="goalDate">Fecha límite (opcional)</label><input id="goalDate" type="date" aria-label="Fecha límite del objetivo"></div>
-            </div>
-            <div class="inline-form"><button class="btn primary" type="submit" id="goalSubmit">Añadir objetivo</button><button class="btn ghost" type="button" id="goalCancel" hidden>Cancelar edición</button></div>
-          </form>
+          <div class="panel-head"><div><h2>Objetivos de ahorro</h2><p class="hint">Ahora viven en su propia pestaña, con plan semanal y curva.</p></div><button class="btn small primary" type="button" data-goto="objetivos">Ir a Objetivos</button></div>
+          <div id="goalsSummary"></div>
         </article>
       </div>
       <article class="panel">
         <div class="panel-head"><div><h2>Recurrentes conocidos</h2><p class="hint">La previsión usa únicamente estos movimientos marcados como recurrentes. No se crean copias automáticamente.</p></div></div>
         <div class="movement-list" id="recurringList"></div>
+      </article>
+    </section>
+
+    <section class="section" id="section-objetivos" aria-labelledby="sectionTitle">
+      <div class="kpi-grid" id="goalsReserveGrid"></div>
+      <div id="goalsList"></div>
+      <article class="panel">
+        <div class="panel-head"><div><h2 id="goalFormTitle">Nuevo objetivo</h2><p class="hint">Elige tarjeta y forma de ahorrar: creciente, decreciente, curva (flojo, máximo a mitad y baja) o fijo. Guardar una semana reserva el dinero dentro de la tarjeta, sin crear ningún gasto.</p></div></div>
+        <form id="goalForm">
+          <input type="hidden" id="goalId">
+          <div class="form-grid">
+            <div class="field full"><label for="goalName">Nombre</label><input id="goalName" required maxlength="80" placeholder="Ej.: Hucha 2027, viaje, bici"></div>
+            <div class="field"><label for="goalFund">Tarjeta</label><select id="goalFund" required></select></div>
+            <div class="field"><label for="goalTarget">Cantidad objetivo (€)</label><input id="goalTarget" type="number" min="0.01" step="0.01" required inputmode="decimal" placeholder="1378"></div>
+            <div class="field"><label for="goalMode">Forma de ahorrar</label><select id="goalMode">
+              <option value="curve">Curva · flojo, sube y baja</option>
+              <option value="up">Creciente · cada semana más</option>
+              <option value="down">Decreciente · empieza fuerte</option>
+              <option value="fixed">Fijo · lo mismo cada semana</option>
+              <option value="simple">Sin plan semanal</option>
+            </select></div>
+            <div class="field"><label for="goalSaved" id="goalSavedLabel">Ya ahorrado antes del plan (€)</label><input id="goalSaved" type="number" min="0" step="0.01" value="0" required inputmode="decimal"></div>
+            <div class="field" data-plan-field><label for="goalWeeks">Semanas</label><input id="goalWeeks" type="number" min="1" max="104" step="1" value="52" inputmode="numeric"></div>
+            <div class="field" data-plan-field><label for="goalStart">Fecha de inicio (opcional)</label><input id="goalStart" type="date" aria-label="Fecha de inicio del plan"></div>
+            <div class="field" data-curve-field><label for="goalPeak">Semana del máximo</label><input id="goalPeak" type="number" min="1" max="104" step="1" value="26" inputmode="numeric"></div>
+            <div class="field" data-curve-field><label for="goalSoft">Suavidad de la curva · <span id="goalSoftVal">55</span></label><input id="goalSoft" type="range" min="0" max="100" step="1" value="55"></div>
+            <div class="field"><label for="goalDate">Fecha límite (opcional)</label><input id="goalDate" type="date" aria-label="Fecha límite del objetivo"></div>
+          </div>
+          <p class="hint" id="goalFormHint" style="margin-top:12px"></p>
+          <div class="inline-form"><button class="btn primary" type="submit" id="goalSubmit">Añadir objetivo</button><button class="btn ghost" type="button" id="goalCancel" hidden>Cancelar edición</button></div>
+        </form>
       </article>
     </section>
 
@@ -1234,7 +1283,8 @@ const SECTIONS=[
   {id:'home',label:'Inicio',sub:'Tus fondos y el mes de un vistazo.',icon:'home'},
   {id:'movements',label:'Movimientos',sub:'Busca, filtra, edita o elimina registros.',icon:'list'},
   {id:'stats',label:'Estadísticas',sub:'Patrones de ingresos, gastos y fuentes.',icon:'chart'},
-  {id:'planning',label:'Planificación',sub:'Presupuestos, objetivos y previsión prudente.',icon:'target'},
+  {id:'planning',label:'Planificación',sub:'Presupuestos y previsión prudente.',icon:'wallet'},
+  {id:'objetivos',label:'Objetivos',sub:'Ahorro semanal reservado en tu tarjeta: creciente, decreciente, curva o fijo.',icon:'target'},
   {id:'settings',label:'Ajustes',sub:'Apariencia, privacidad, copias y listas.',icon:'settings'}
 ];
 function icon(name){
@@ -1396,8 +1446,88 @@ function movementNearKey(m){
   return desc?[m.date,Math.round(num(m.amount)*100),m.type,movementFundsKey(m),desc].join('|'):'';
 }
 function goalContentKey(g){
-  return [normalizeKeyText(g.name),normalizeKeyText(g.fund),
-    Math.round(num(g.target)*100),Math.round(num(g.saved)*100),g.date||''].join('|');
+  const base=[normalizeKeyText(g.name),normalizeKeyText(g.fund),
+    Math.round(num(g.target)*100),Math.round(num(g.saved)*100),g.date||''];
+  /* Los objetivos antiguos conservan su huella de siempre (las marcas
+     de borrado ya creadas siguen casando); los de plan semanal añaden
+     su forma para no confundirse con un objetivo simple igual. */
+  if(g.mode&&g.mode!=='simple'){
+    base.push(g.mode,Math.floor(num(g.weeks))||52,g.startDate||'',
+      Math.floor(num(g.peakWeek))||0,Math.floor(num(g.softness))||0,
+      Math.round(num(g.savedExtra)*100),
+      (Array.isArray(g.doneWeeks)?g.doneWeeks.join('.'):''));
+  }
+  return base.join('|');
+}
+/* ===== Objetivos con plan semanal =====
+   Modos: creciente (cada semana un poco más), decreciente (empieza
+   fuerte y baja), curva (flojo, máximo editable hacia mitad y baja)
+   y fijo. Guardar una semana reserva ese dinero dentro de su tarjeta:
+   no crea ningún movimiento ni gasto falso; el saldo libre es el saldo
+   de la tarjeta menos lo reservado en objetivos. savedExtra es lo ya
+   ahorrado antes del plan (así un objetivo antiguo convertido a plan
+   no pierde ni un céntimo) y el plan reparte lo que falta. */
+const GOAL_MODES=['simple','up','down','curve','fixed'];
+const GOAL_MODE_LABELS={simple:'Sin plan semanal',up:'Creciente',down:'Decreciente',curve:'Curva',fixed:'Fijo'};
+function goalPlanAmounts(g){
+  const weeks=Math.max(1,Math.min(104,Math.floor(num(g.weeks))||52));
+  const total=Math.max(0,round2(num(g.target)-num(g.savedExtra)));
+  const peak=Math.max(1,Math.min(weeks,Math.floor(num(g.peakWeek))||Math.ceil(weeks/2)));
+  const soft=Math.max(0,Math.min(100,num(g.softness)));
+  const weights=[];
+  for(let i=1;i<=weeks;i++){
+    if(g.mode==='up')weights.push(i);
+    else if(g.mode==='down')weights.push(weeks-i+1);
+    else if(g.mode==='curve'){
+      const d=(i-peak)/Math.max(2,weeks*(0.14+soft/240));
+      weights.push(0.15+Math.exp(-d*d));
+    }else weights.push(1);
+  }
+  const sum=weights.reduce((a,b)=>a+b,0)||1;
+  const amounts=weights.map(w=>round2(total*w/sum));
+  /* Ajuste de céntimos: la suma del plan es exactamente lo que falta. */
+  const diff=round2(total-amounts.reduce((a,b)=>a+b,0));
+  if(amounts.length)amounts[amounts.length-1]=Math.max(0,round2(amounts[amounts.length-1]+diff));
+  return amounts;
+}
+function goalDoneSet(g){return new Set(Array.isArray(g.doneWeeks)?g.doneWeeks:[])}
+function goalSavedAmount(g){
+  if(!g.mode||g.mode==='simple')return Math.max(0,round2(num(g.saved)));
+  const amounts=goalPlanAmounts(g);const done=goalDoneSet(g);
+  let saved=num(g.savedExtra);
+  amounts.forEach((a,i)=>{if(done.has(i))saved+=a});
+  return round2(Math.min(num(g.target),saved));
+}
+function goalWeekDate(g,index){
+  const start=parseISO(g.startDate);if(!start)return '';
+  const d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+index*7,12);
+  return isoDate(d);
+}
+/* Si el mismo objetivo con plan se marcó en dos dispositivos, las
+   semanas guardadas se unen en vez de que una versión pise a la otra:
+   marcar semanas distintas no es un conflicto, es progreso sumado. */
+function unionGoalWeeks(localGoals,remoteGoals){
+  const remoteById=new Map((remoteGoals||[]).map(g=>[g.id,g]));
+  const samePlan=(a,b)=>a.mode&&a.mode!=='simple'&&a.mode===b.mode
+    &&Math.floor(num(a.weeks))===Math.floor(num(b.weeks))
+    &&round2(num(a.target))===round2(num(b.target))
+    &&round2(num(a.savedExtra))===round2(num(b.savedExtra))
+    &&(a.startDate||'')===(b.startDate||'')
+    &&Math.floor(num(a.peakWeek))===Math.floor(num(b.peakWeek))
+    &&Math.floor(num(a.softness))===Math.floor(num(b.softness));
+  const adjust=list=>(list||[]).map(g=>{
+    const other=remoteById.get(g.id);
+    const local=(localGoals||[]).find(x=>x.id===g.id);
+    const pair=other&&local?{a:local,b:other}:null;
+    if(!pair||!samePlan(pair.a,pair.b))return g;
+    const done=Array.from(new Set([...(pair.a.doneWeeks||[]),...(pair.b.doneWeeks||[])]))
+      .sort((x,y)=>x-y);
+    const merged=Object.assign({},g,{doneWeeks:done,
+      updatedAt:(pair.a.updatedAt||'')>=(pair.b.updatedAt||'')?(pair.a.updatedAt||''):(pair.b.updatedAt||'')});
+    merged.saved=goalSavedAmount(merged);
+    return merged;
+  });
+  return {local:adjust(localGoals),remote:adjust(remoteGoals)};
 }
 function validIsoTime(v){
   return (typeof v==='string'&&v.length<=40&&!Number.isNaN(Date.parse(v)))?v:'';
@@ -1439,9 +1569,25 @@ function cleanTombstones(raw){
 function normalizeGoal(g,funds){
   if(!g||typeof g!=='object')return null;
   const name=cleanText(g.name,LIMITS.goalName)||'Objetivo';
-  return {id:cleanId(g.id),name,target:Math.max(0,clampMoney(g.target)),saved:Math.max(0,clampMoney(g.saved)),
+  const target=Math.max(0,clampMoney(g.target));
+  const mode=GOAL_MODES.includes(g.mode)?g.mode:'simple';
+  const weeks=Math.max(1,Math.min(104,Math.floor(num(g.weeks))||52));
+  const goal={id:cleanId(g.id),name,target,
+    saved:Math.max(0,clampMoney(g.saved)),
     fund:cleanName(g.fund||g.destination||g.owner||funds[0]||'Mateo'),date:parseISO(g.date)?g.date:'',
+    mode,weeks,
+    startDate:parseISO(g.startDate)?g.startDate:'',
+    peakWeek:Math.max(1,Math.min(weeks,Math.floor(num(g.peakWeek))||Math.ceil(weeks/2))),
+    softness:Math.max(0,Math.min(100,Math.floor(num(g.softness))||55)),
+    savedExtra:mode==='simple'?0:Math.min(target,Math.max(0,clampMoney(g.savedExtra))),
+    doneWeeks:mode==='simple'?[]:Array.from(new Set(
+      (Array.isArray(g.doneWeeks)?g.doneWeeks.slice(0,104):[])
+        .map(v=>Math.floor(num(v))).filter(v=>v>=0&&v<weeks))).sort((a,b)=>a-b),
     updatedAt:validIsoTime(g.updatedAt),demo:!!g.demo};
+  /* En un plan, lo guardado se deriva de las semanas marcadas: editar
+     objetivo, semanas o forma recalcula sin borrar el progreso. */
+  if(mode!=='simple')goal.saved=goalSavedAmount(goal);
+  return goal;
 }
 function normalizeInternal(raw){
   const base=defaultState();if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
@@ -1624,7 +1770,7 @@ function exportData(sourceState){
       updatedAt:(src.sync&&typeof src.sync.updatedAt==='string')?src.sync.updatedAt:'',
       revision:Math.max(0,Math.floor(num(src.sync&&src.sync.revision)))},
     data:{version:3,m,i:clone(src.sources),e:clone(src.funds),c:clone(src.categories),
-      openingBalances:clone(src.openingBalances),goals:src.goals.map(g=>({id:g.id,name:g.name,target:g.target,saved:g.saved,date:g.date||'',fund:g.fund,destination:g.fund,updatedAt:g.updatedAt||''})),
+      openingBalances:clone(src.openingBalances),goals:src.goals.map(g=>({id:g.id,name:g.name,target:g.target,saved:g.saved,date:g.date||'',fund:g.fund,destination:g.fund,mode:g.mode||'simple',weeks:g.weeks||52,startDate:g.startDate||'',peakWeek:g.peakWeek||0,softness:g.softness==null?55:g.softness,savedExtra:g.savedExtra||0,doneWeeks:clone(g.doneWeeks||[]),updatedAt:g.updatedAt||''})),
       budgets:clone(src.budgets),destinations:clone(src.funds),
       fundColors:clone(src.fundColors||{}),archivedFunds:clone(src.archivedFunds||[]),
       fundEndDates:clone(src.fundEndDates||{}),
@@ -1928,7 +2074,8 @@ function mergeDriveStates(localRaw,remoteRaw){
 
   const mergedMovements=mergeEntityLists(local.movements,remote.movements,{
     kind:'movement',keyOf:movementContentKey,tombstones,newerIsLocal});
-  const mergedGoals=mergeEntityLists(local.goals,remote.goals,{
+  const unionedGoals=unionGoalWeeks(local.goals,remote.goals);
+  const mergedGoals=mergeEntityLists(unionedGoals.local,unionedGoals.remote,{
     kind:'goal',keyOf:goalContentKey,tombstones,newerIsLocal});
   conflicts+=mergedMovements.conflicts+mergedGoals.conflicts;
   const movements=mergedMovements.items;
@@ -2728,9 +2875,142 @@ function forecast(){
 function captureInputs(selector,attr){
   const map={};$$(selector).forEach(el=>{if(el.dataset.dirty==='1')map[el.dataset[attr]]=el.value});return map;
 }
+
+/* ===== Pestaña Objetivos ===== */
+function reservedForFund(fund){
+  return round2(state.goals.filter(g=>g.fund===fund)
+    .reduce((sum,g)=>sum+goalSavedAmount(g),0));
+}
+function goalCurveSVG(g,amounts){
+  const W=640,H=220,padX=26,padTop=44,padBottom=26;
+  const max=Math.max(...amounts,0.01);
+  const x=i=>amounts.length<2?W/2:padX+i*(W-padX*2)/(amounts.length-1);
+  const y=v=>H-padBottom-(v/max)*(H-padTop-padBottom);
+  const pts=amounts.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const done=goalDoneSet(g);
+  let doneSegs='';let run=[];
+  const flush=()=>{if(run.length>1)doneSegs+='<polyline class="goal-line-done" points="'+run.join(' ')+'"/>';run=[]};
+  amounts.forEach((v,i)=>{
+    if(done.has(i))run.push(x(i).toFixed(1)+','+y(v).toFixed(1));
+    else flush();
+  });flush();
+  const dots=amounts.map((v,i)=>done.has(i)
+    ?'<circle class="goal-dot" cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="5"/>':'').join('');
+  const current=amounts.findIndex((v,i)=>!done.has(i));
+  const here=current>=0
+    ?'<circle class="goal-here" cx="'+x(current).toFixed(1)+'" cy="'+y(amounts[current]).toFixed(1)+'" r="9"/>'
+     +'<text class="goal-chart-label" text-anchor="middle" x="'+Math.max(105,Math.min(W-105,x(current))).toFixed(1)+'" y="'+Math.max(22,y(amounts[current])-20).toFixed(1)+'">estás aquí · semana '+(current+1)+'</text>'
+    :'<text class="goal-chart-label" text-anchor="middle" x="'+(W/2)+'" y="26">objetivo completado</text>';
+  return '<div class="goal-chart"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Curva del plan: tramo grueso completado y punto de la semana actual">'
+    +'<polyline class="goal-line" points="'+pts+'"/>'+doneSegs+dots+here+'</svg></div>';
+}
+function goalCardHTML(g,goalDrafts){
+  const saved=goalSavedAmount(g);
+  const left=Math.max(0,round2(g.target-saved));
+  const ratio=g.target>0?Math.min(100,saved/g.target*100):0;
+  const fundBalance=balanceForFund(g.fund);
+  const fundReserved=reservedForFund(g.fund);
+  const head='<div class="plan-top"><div><div class="plan-title">'+esc(g.name)+'</div>'
+    +'<div class="plan-meta">Tarjeta '+esc(g.fund)+' · '+esc(GOAL_MODE_LABELS[g.mode]||'Sin plan semanal')
+    +(g.mode!=='simple'?' · '+g.weeks+' semanas':'')
+    +(g.startDate?' · desde el '+formatDate(g.startDate):'')
+    +(g.date?' · hasta el '+formatDate(g.date):'')
+    +'<br>Reservado en '+esc(g.fund)+': '+money(fundReserved)+' · saldo libre de la tarjeta: '+money(round2(fundBalance-fundReserved))
+    +'</div></div><strong>'+pct(ratio)+'</strong></div>'
+    +'<div class="progress"><div style="width:'+ratio+'%"></div></div>';
+  if(g.mode==='simple'){
+    return '<article class="goal-card">'+head
+      +'<div class="goal-stats">'
+      +'<div class="goal-stat"><b>'+money(saved)+'</b><span>completado</span></div>'
+      +'<div class="goal-stat"><b>'+money(left)+'</b><span>falta</span></div>'
+      +'<div class="goal-stat"><b>'+pct(ratio)+'</b><span>del objetivo</span></div>'
+      +'<div class="goal-stat"><b>'+money(g.target)+'</b><span>objetivo</span></div></div>'
+      +'<div class="inline-form"><div class="field"><label for="goal-add-'+esc(g.id)+'">Añadir ahorro (€)</label><input class="goal-contribution-input" id="goal-add-'+esc(g.id)+'" data-goal-id="'+esc(g.id)+'" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" value="'+esc(goalDrafts[g.id]||'')+'"></div>'
+      +'<button class="btn small primary" type="button" data-add-goal="'+esc(g.id)+'">Añadir</button>'
+      +'<button class="btn small" type="button" data-edit-goal="'+esc(g.id)+'">Editar</button>'
+      +'<button class="btn small danger" type="button" data-delete-goal="'+esc(g.id)+'">Eliminar</button></div></article>';
+  }
+  const amounts=goalPlanAmounts(g);const done=goalDoneSet(g);
+  const current=amounts.findIndex((v,i)=>!done.has(i));
+  let acc=num(g.savedExtra);
+  const rows=amounts.map((amount,i)=>{
+    acc=round2(acc+amount);
+    const isDone=done.has(i);
+    return '<div class="goal-sheet-row '+(isDone?'done':i===current?'now':'')+'">'
+      +'<span>'+(i+1)+'</span>'
+      +'<span class="goal-col-date">'+(g.startDate?formatDate(goalWeekDate(g,i)):'—')+'</span>'
+      +'<span>'+money(amount)+'</span><span>'+money(acc)+'</span>'
+      +'<span>'+money(Math.max(0,round2(g.target-acc)))+'</span>'
+      +'<button type="button" class="goal-check '+(isDone?'done':'')+'" data-goal-week-id="'+esc(g.id)+'" data-week-index="'+i+'" aria-pressed="'+isDone+'" aria-label="'+(isDone?'Desmarcar':'Marcar')+' semana '+(i+1)+' de '+esc(g.name)+'">'+(isDone?'✓':'')+'</button></div>';
+  }).join('');
+  return '<article class="goal-card">'+head
+    +goalCurveSVG(g,amounts)
+    +'<div class="goal-stats">'
+    +'<div class="goal-stat"><b>'+money(saved)+'</b><span>completado · '+done.size+' de '+g.weeks+' semanas</span></div>'
+    +'<div class="goal-stat"><b>'+money(left)+'</b><span>falta</span></div>'
+    +'<div class="goal-stat"><b>'+pct(ratio)+'</b><span>del objetivo</span></div>'
+    +'<div class="goal-stat"><b>'+(current>=0?money(amounts[current]):'Hecho')+'</b><span>'+(current>=0?'toca esta semana':'plan terminado')+'</span></div></div>'
+    +'<div class="goal-sheet"><div class="goal-sheet-head"><span>Sem.</span><span class="goal-col-date">Fecha</span><span>Toca</span><span>Acumulado</span><span>Falta</span><span></span></div>'
+    +'<div class="goal-sheet-rows">'+rows+'</div></div>'
+    +'<div class="goal-actions">'
+    +'<button class="btn" type="button" data-goal-undo-week="'+esc(g.id)+'" '+(done.size?'':'disabled')+'>Deshacer última</button>'
+    +'<button class="btn primary" type="button" data-goal-save-week="'+esc(g.id)+'" '+(current>=0?'':'disabled')+'>Guardar semana actual</button>'
+    +'<button class="btn" type="button" data-edit-goal="'+esc(g.id)+'">Editar</button>'
+    +'<button class="btn danger" type="button" data-delete-goal="'+esc(g.id)+'">Eliminar</button></div></article>';
+}
+function syncGoalFormMode(){
+  const mode=$('goalMode').value;const plan=mode!=='simple';
+  $$('[data-plan-field]').forEach(el=>{el.hidden=!plan});
+  $$('[data-curve-field]').forEach(el=>{el.hidden=mode!=='curve'});
+  $('goalSavedLabel').textContent=plan?'Ya ahorrado antes del plan (€)':'Ya ahorrado (€)';
+  $('goalSoftVal').textContent=$('goalSoft').value;
+  const target=round2(num($('goalTarget').value));
+  const weeks=Math.max(1,Math.min(104,Math.floor(num($('goalWeeks').value))||52));
+  if(plan&&target>0){
+    const preview=normalizeGoal({name:'x',target,mode,weeks,
+      peakWeek:num($('goalPeak').value),softness:num($('goalSoft').value),
+      savedExtra:num($('goalSaved').value),fund:$('goalFund').value||'Mateo'},state.funds);
+    const amounts=goalPlanAmounts(preview);
+    const maxI=amounts.indexOf(Math.max(...amounts));
+    $('goalFormHint').textContent='Vista previa: primera semana '+moneyText(amounts[0])
+      +', máximo '+moneyText(amounts[maxI])+' en la semana '+(maxI+1)
+      +', última '+moneyText(amounts[amounts.length-1])
+      +'. Editar el plan recalcula las cantidades sin borrar las semanas ya marcadas.';
+  }else{
+    $('goalFormHint').textContent=plan
+      ?'Pon la cantidad objetivo para ver cuánto tocaría cada semana.'
+      :'Sin plan semanal: añades ahorro cuando quieras, como hasta ahora.';
+  }
+}
+function renderGoals(){
+  const goalDrafts=captureInputs('.goal-contribution-input','goalId');
+  const scopeFunds=selectedFund==='all'?visibleFundsForMonth(selectedMonth):[selectedFund];
+  const balance=round2(scopeFunds.reduce((sum,f)=>sum+balanceForFund(f),0));
+  const reserved=round2(scopeFunds.reduce((sum,f)=>sum+reservedForFund(f),0));
+  $('goalsReserveGrid').innerHTML=[
+    ['Saldo '+(selectedFund==='all'?'de tus tarjetas':'de '+selectedFund),money(balance),'Dinero real en la tarjeta'],
+    ['Reservado en objetivos',money(reserved),'Sigue en tu tarjeta, no es un gasto'],
+    ['Saldo libre',money(round2(balance-reserved)),'Lo que puedes gastar sin tocar la hucha']
+  ].map(x=>'<article class="kpi"><div class="label">'+esc(x[0])+'</div><div class="value">'+x[1]+'</div><div class="sub">'+esc(x[2])+'</div></article>').join('');
+  const goals=state.goals.filter(g=>selectedFund==='all'?fundVisibleInMonth(g.fund,selectedMonth):g.fund===selectedFund);
+  $('goalsList').innerHTML=goals.length
+    ?goals.map(g=>goalCardHTML(g,goalDrafts)).join('')
+    :'<article class="panel">'+emptyNote(selectedFund==='all'
+      ?'Todavía no tienes objetivos. Crea el primero abajo: por ejemplo 1.378 € en 52 semanas en curva, empezando flojo.'
+      :'No hay objetivos vinculados a '+selectedFund+'. Crea uno abajo o elige Todos los fondos en Inicio.')+'</article>';
+  const goalFund=$('goalFund');const oldGoalFund=goalFund.value;
+  /* Las cerradas no se ofrecen para objetivos nuevos; si se edita uno
+     vinculado a una cerrada, su tarjeta se conserva como opción. */
+  const goalFunds=activeFunds().slice();
+  const editingGoalId=$('goalId')?$('goalId').value:'';
+  const editingGoal=editingGoalId?state.goals.find(g=>g.id===editingGoalId):null;
+  if(editingGoal&&state.funds.includes(editingGoal.fund)&&!goalFunds.includes(editingGoal.fund))goalFunds.push(editingGoal.fund);
+  goalFund.innerHTML=goalFunds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+(isArchivedFund(f)?' (cerrada)':isClosedFund(f)?' (cierre el '+formatDate(fundEndDate(f))+')':'')+'</option>').join('');
+  goalFund.value=goalFunds.includes(oldGoalFund)?oldGoalFund:(selectedFund!=='all'&&goalFunds.includes(selectedFund)?selectedFund:goalFunds[0]);
+  syncGoalFormMode();
+}
 function renderPlanning(){
   const budgetDrafts=captureInputs('.budget-limit-input','category');
-  const goalDrafts=captureInputs('.goal-contribution-input','goalId');
   const f=forecast();const scope=selectedFund==='all'?'Todos los fondos':selectedFund;
   $('forecastGrid').innerHTML=[
     ['Saldo actual',money(f.current),scope+' · hoy'],
@@ -2747,22 +3027,14 @@ function renderPlanning(){
   const budgetSelect=$('budgetCategory');const oldBudgetCat=budgetSelect.value;
   budgetSelect.innerHTML=orderedCategories().map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
   if(state.categories.includes(oldBudgetCat))budgetSelect.value=oldBudgetCat;
-  const goals=state.goals.filter(g=>selectedFund==='all'?fundVisibleInMonth(g.fund,selectedMonth):g.fund===selectedFund);
-  $('goalsList').innerHTML=goals.length?goals.map(g=>{
-    const ratio=g.target>0?g.saved/g.target*100:0;
-    return '<div class="plan-row"><div class="plan-top"><div><div class="plan-title">'+esc(g.name)+'</div><div class="plan-meta">'+money(g.saved)+' de '+money(g.target)+' · Fondo '+esc(g.fund)+(g.date?' · hasta el '+formatDate(g.date):'')+'</div></div><strong>'+pct(Math.min(100,ratio))+'</strong></div><div class="progress"><div style="width:'+Math.min(100,ratio)+'%"></div></div><div class="inline-form"><div class="field"><label for="goal-add-'+esc(g.id)+'">Añadir ahorro (€)</label><input class="goal-contribution-input" id="goal-add-'+esc(g.id)+'" data-goal-id="'+esc(g.id)+'" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00" value="'+esc(goalDrafts[g.id]||'')+'"></div><button class="btn small primary" type="button" data-add-goal="'+esc(g.id)+'">Añadir</button><button class="btn small" type="button" data-edit-goal="'+esc(g.id)+'">Editar</button><button class="btn small danger" type="button" data-delete-goal="'+esc(g.id)+'">Eliminar</button></div></div>';
-  }).join(''):emptyNote(selectedFund==='all'?'Todavía no tienes objetivos de ahorro.':'No hay objetivos vinculados a '+selectedFund+'.');
-  const goalFund=$('goalFund');const oldGoalFund=goalFund.value;
-  /* Selector de uso diario: las cerradas no se ofrecen para objetivos
-     nuevos. Solo si se está editando un objetivo vinculado a una
-     cerrada se conserva su tarjeta como opción, para que un redibujo
-     no reasigne el objetivo a otra tarjeta en silencio. */
-  const goalFunds=activeFunds().slice();
-  const editingGoalId=$('goalId')?$('goalId').value:'';
-  const editingGoal=editingGoalId?state.goals.find(g=>g.id===editingGoalId):null;
-  if(editingGoal&&state.funds.includes(editingGoal.fund)&&!goalFunds.includes(editingGoal.fund))goalFunds.push(editingGoal.fund);
-  goalFund.innerHTML=goalFunds.map(f=>'<option value="'+esc(f)+'">'+esc(f)+(isArchivedFund(f)?' (cerrada)':isClosedFund(f)?' (cierre el '+formatDate(fundEndDate(f))+')':'')+'</option>').join('');
-  goalFund.value=goalFunds.includes(oldGoalFund)?oldGoalFund:(selectedFund!=='all'&&goalFunds.includes(selectedFund)?selectedFund:goalFunds[0]);
+  const planGoals=state.goals.filter(g=>selectedFund==='all'?fundVisibleInMonth(g.fund,selectedMonth):g.fund===selectedFund);
+  const reservedTotal=round2(planGoals.reduce((sum,g)=>sum+goalSavedAmount(g),0));
+  $('goalsSummary').innerHTML=planGoals.length
+    ?'<div class="plan-list">'+planGoals.map(g=>{
+        const saved=goalSavedAmount(g);const ratio=g.target>0?saved/g.target*100:0;
+        return '<div class="plan-row"><div class="plan-top"><div><div class="plan-title">'+esc(g.name)+'</div><div class="plan-meta">'+money(saved)+' de '+money(g.target)+' · '+esc(g.fund)+' · '+esc(GOAL_MODE_LABELS[g.mode]||'Sin plan semanal')+'</div></div><strong>'+pct(Math.min(100,ratio))+'</strong></div><div class="progress"><div style="width:'+Math.min(100,ratio)+'%"></div></div></div>';
+      }).join('')+'</div><p class="hint" style="margin-top:11px">Reservado en objetivos: '+money(reservedTotal)+'. Ese dinero sigue en tu tarjeta; no es un gasto.</p>'
+    :emptyNote('Todavía no tienes objetivos. Crea el primero en la pestaña Objetivos, por ejemplo una hucha en curva de 52 semanas.');
   const upcoming=upcomingRecurring(20);
   $('recurringList').innerHTML=upcoming.length?upcoming.map(x=>{
     const m=Object.assign({},x.movement,{date:x.date});
@@ -2888,7 +3160,7 @@ function renderWidget(){
 function renderAll(options={}){
   normalizeSelection();
   renderWidget();
-  renderHome();renderMovements();renderStats();renderPlanning();
+  renderHome();renderMovements();renderStats();renderPlanning();renderGoals();
   if(options.settings||activeSection==='settings')renderSettings();
   updateSavedStatus();
 }
@@ -2906,7 +3178,7 @@ function buildNav(){
   $('sideNav').innerHTML=SECTIONS.map(s=>'<button type="button" class="nav-btn '+(s.id===activeSection?'active':'')+'" data-section="'+s.id+'">'+icon(s.icon)+'<span>'+s.label+'</span></button>').join('');
   $('bottomNav').innerHTML=SECTIONS.map((s,i)=>{
     const btn='<button type="button" class="'+(s.id===activeSection?'active':'')+'" data-section="'+s.id+'" aria-label="'+s.label+'">'+icon(s.icon)+'<span>'+s.label+'</span></button>';
-    return i===2?'<button type="button" class="fab" id="fabAdd" aria-label="Añadir movimiento">'+icon('plus')+'</button>'+btn:btn;
+    return i===3?'<button type="button" class="fab" id="fabAdd" aria-label="Añadir movimiento">'+icon('plus')+'</button>'+btn:btn;
   }).join('');
   $('addSideBtn').innerHTML=icon('plus')+' Añadir movimiento';
   $('addTopBtn').innerHTML=icon('plus')+' Añadir';
@@ -3424,7 +3696,8 @@ async function applyImport(mode){
     state.sources=cleanList(state.sources.concat(imported.sources),state.sources);
     if(!hadData)state.openingBalances=clone(imported.openingBalances);
     state.funds.forEach(f=>{if(!(f in state.openingBalances))state.openingBalances[f]=num(imported.openingBalances[f])});
-    state.goals=mergeEntityLists(state.goals,imported.goals,{
+    const unionedImportGoals=unionGoalWeeks(state.goals,imported.goals);
+    state.goals=mergeEntityLists(unionedImportGoals.local,unionedImportGoals.remote,{
       kind:'goal',keyOf:goalContentKey,tombstones,newerIsLocal:true}).items;
     const budgetTombstones=new Map(tombstones.filter(t=>t.kind==='budget').map(t=>[t.id,t]));
     Object.entries(imported.budgets).forEach(([cat,limit])=>{
@@ -3454,7 +3727,7 @@ function demoState(){
   const s=defaultState();
   s.openingBalances={Mateo:850,Familia:420};
   s.budgets={Comida:220,Restaurante:70,Ocio:45};
-  s.goals=[{id:'demo-goal-1',name:'Escapada de fin de semana',target:600,saved:240,fund:'Mateo',date:'',demo:true}];
+  s.goals=[{id:'demo-goal-1',name:'Hucha de ejemplo',target:1378,saved:0,fund:'Mateo',date:'',mode:'curve',weeks:52,startDate:isoDate(new Date(y,0,2,12)),peakWeek:26,softness:55,savedExtra:0,doneWeeks:Array.from({length:18},(_,i)=>i),demo:true}];
   const rows=[
     [prev(28),'Ingreso mensual de ejemplo',920,'income','Trabajo Verano','Naturata','Mateo',false],
     [prev(27),'Compra semanal',46.80,'expense','Comida','Sin especificar','Familia',false],
@@ -4336,22 +4609,65 @@ function bindEvents(){
       const goal=state.goals.find(g=>g.id===addGoal.dataset.addGoal);const input=$$('.goal-contribution-input').find(x=>x.dataset.goalId===addGoal.dataset.addGoal);
       const amount=round2(num(input&&input.value));
       if(!goal||!(amount>0)){toast('Introduce una aportación mayor que cero.');return}
-      goal.saved=round2(goal.saved+amount);goal.updatedAt=new Date().toISOString();if(input){input.value='';delete input.dataset.dirty}await persistNow('aportación a objetivo');renderPlanning();toast('Aportación añadida al objetivo.');return;
+      goal.saved=round2(goal.saved+amount);goal.updatedAt=new Date().toISOString();if(input){input.value='';delete input.dataset.dirty}await persistNow('aportación a objetivo');renderGoals();renderPlanning();toast('Aportación añadida al objetivo.');return;
     }
     const editGoal=e.target.closest('[data-edit-goal]');
     if(editGoal){
       const g=state.goals.find(x=>x.id===editGoal.dataset.editGoal);if(!g)return;
-      $('goalId').value=g.id;$('goalName').value=g.name;$('goalTarget').value=g.target;$('goalSaved').value=g.saved;
+      setSection('objetivos');
+      $('goalId').value=g.id;$('goalName').value=g.name;$('goalTarget').value=g.target;
+      $('goalMode').value=g.mode||'simple';
+      $('goalSaved').value=g.mode&&g.mode!=='simple'?num(g.savedExtra):g.saved;
+      $('goalWeeks').value=g.weeks||52;$('goalStart').value=g.startDate||'';
+      $('goalPeak').value=g.peakWeek||Math.ceil((g.weeks||52)/2);$('goalSoft').value=g.softness==null?55:g.softness;
+      renderGoals();
       if(![...$('goalFund').options].some(o=>o.value===g.fund)){
         const opt=document.createElement('option');opt.value=g.fund;opt.textContent=g.fund+' (cerrada)';$('goalFund').appendChild(opt);
       }
       $('goalFund').value=g.fund;$('goalDate').value=g.date||'';
-      $('goalSubmit').textContent='Guardar objetivo';$('goalCancel').hidden=false;$('goalName').focus();return;
+      $('goalFormTitle').textContent='Editar objetivo';
+      $('goalSubmit').textContent='Guardar objetivo';$('goalCancel').hidden=false;
+      syncGoalFormMode();
+      $('goalForm').scrollIntoView({behavior:'smooth',block:'start'});
+      $('goalName').focus({preventScroll:true});return;
     }
     const deleteGoal=e.target.closest('[data-delete-goal]');
     if(deleteGoal){
       const g=state.goals.find(x=>x.id===deleteGoal.dataset.deleteGoal);if(!g)return;
-      confirmAction({title:'Eliminar objetivo',message:'Se eliminará «'+g.name+'». El dinero de tus fondos no cambia.',confirmText:'Eliminar',danger:true,onConfirm:async()=>{if(!g.demo)recordGoalDeletion(state,g);state.goals=state.goals.filter(x=>x.id!==g.id);state=normalizeInternal(state);await persistNow('eliminar objetivo');renderPlanning();toast('Objetivo eliminado. El borrado se sincronizará.')}});
+      confirmAction({title:'Eliminar objetivo',message:'Se eliminará «'+g.name+'». El dinero de tus fondos no cambia.',confirmText:'Eliminar',danger:true,onConfirm:async()=>{if(!g.demo)recordGoalDeletion(state,g);state.goals=state.goals.filter(x=>x.id!==g.id);state=normalizeInternal(state);await persistNow('eliminar objetivo');renderGoals();renderPlanning();toast('Objetivo eliminado. El borrado se sincronizará.')}});
+      return;
+    }
+    const weekToggle=e.target.closest('[data-goal-week-id]');
+    const saveWeek=e.target.closest('[data-goal-save-week]');
+    const undoWeek=e.target.closest('[data-goal-undo-week]');
+    if(weekToggle||saveWeek||undoWeek){
+      const goalId=weekToggle?weekToggle.dataset.goalWeekId:(saveWeek?saveWeek.dataset.goalSaveWeek:undoWeek.dataset.goalUndoWeek);
+      const goal=state.goals.find(g=>g.id===goalId);
+      if(!goal||!goal.mode||goal.mode==='simple')return;
+      const done=new Set(goal.doneWeeks||[]);
+      if(weekToggle){
+        const idx=Math.floor(num(weekToggle.dataset.weekIndex));
+        if(idx<0||idx>=goal.weeks)return;
+        if(done.has(idx))done.delete(idx);else done.add(idx);
+      }else if(saveWeek){
+        const amounts=goalPlanAmounts(goal);
+        const current=amounts.findIndex((v,i)=>!done.has(i));
+        if(current<0){toast('Este objetivo ya está completado.');return}
+        done.add(current);
+      }else{
+        if(!done.size)return;
+        done.delete(Math.max(...done));
+      }
+      goal.doneWeeks=Array.from(done).sort((a,b)=>a-b);
+      goal.saved=goalSavedAmount(goal);
+      goal.updatedAt=new Date().toISOString();
+      state=normalizeInternal(state);
+      await persistNow('semana de objetivo');
+      renderGoals();renderPlanning();
+      const updated=state.goals.find(g=>g.id===goalId);
+      toast(updated&&updated.saved>=updated.target
+        ?'Objetivo completado. El dinero sigue reservado en '+updated.fund+'.'
+        :'Semana guardada: queda reservada en '+goal.fund+', sin crear ningún gasto.');
       return;
     }
     const rename=e.target.closest('[data-rename]');
@@ -4451,16 +4767,40 @@ function bindEvents(){
   });
   $('goalForm').addEventListener('submit',async e=>{
     e.preventDefault();
-    const id=$('goalId').value;const name=cleanText($('goalName').value,LIMITS.goalName);const target=round2(num($('goalTarget').value));const saved=round2(num($('goalSaved').value));
-    if(!name||!(target>0)||saved<0){toast('Revisa los datos del objetivo.');return}
+    const id=$('goalId').value;const name=cleanText($('goalName').value,LIMITS.goalName);
+    const target=round2(num($('goalTarget').value));const savedInput=round2(num($('goalSaved').value));
+    const mode=GOAL_MODES.includes($('goalMode').value)?$('goalMode').value:'simple';
+    if(!name||!(target>0)||savedInput<0){toast('Revisa los datos del objetivo.');return}
     if(!$('goalFund').value){toast('No tienes ninguna tarjeta activa para el objetivo. Reactiva una o añade una nueva en Ajustes.');return}
-    const goal={id:id||uid(),name,target,saved,fund:$('goalFund').value,date:$('goalDate').value||'',updatedAt:new Date().toISOString(),demo:false};
-    if(id){const i=state.goals.findIndex(g=>g.id===id);if(i>=0){goal.demo=!!state.goals[i].demo;state.goals[i]=goal}}
+    const existing=id?state.goals.find(g=>g.id===id):null;
+    const raw={id:id||uid(),name,target,fund:$('goalFund').value,date:$('goalDate').value||'',
+      mode,weeks:Math.floor(num($('goalWeeks').value))||52,startDate:$('goalStart').value||'',
+      peakWeek:Math.floor(num($('goalPeak').value))||0,softness:Math.floor(num($('goalSoft').value)),
+      saved:mode==='simple'?savedInput:0,
+      savedExtra:mode==='simple'?0:savedInput,
+      /* Editar recalcula cantidades pero conserva las semanas marcadas. */
+      doneWeeks:existing&&mode!=='simple'?(existing.doneWeeks||[]):[],
+      updatedAt:new Date().toISOString(),demo:existing?!!existing.demo:false};
+    const goal=normalizeGoal(raw,state.funds);
+    if(existing){const i=state.goals.findIndex(g=>g.id===id);if(i>=0)state.goals[i]=goal}
     else{noteGoalRecreated(state,goal);state.goals.push(goal)}
-    e.target.reset();$('goalId').value='';$('goalSaved').value='0';$('goalSubmit').textContent='Añadir objetivo';$('goalCancel').hidden=true;
-    await persistNow('guardar objetivo');renderPlanning();toast('Objetivo guardado.');
+    state=normalizeInternal(state);
+    resetGoalForm();
+    await persistNow('guardar objetivo');renderGoals();renderPlanning();
+    toast(mode==='simple'?'Objetivo guardado.':'Objetivo guardado. Marca cada semana al guardar el dinero: quedará reservado en '+goal.fund+'.');
   });
-  $('goalCancel').onclick=()=>{$('goalForm').reset();$('goalId').value='';$('goalSaved').value='0';$('goalSubmit').textContent='Añadir objetivo';$('goalCancel').hidden=true;renderPlanning()};
+  function resetGoalForm(){
+    $('goalForm').reset();$('goalId').value='';$('goalMode').value='curve';
+    $('goalSaved').value='0';$('goalWeeks').value='52';$('goalPeak').value='26';$('goalSoft').value='55';
+    $('goalFormTitle').textContent='Nuevo objetivo';
+    $('goalSubmit').textContent='Añadir objetivo';$('goalCancel').hidden=true;
+    renderGoals();
+  }
+  $('goalCancel').onclick=resetGoalForm;
+  ['goalMode','goalTarget','goalWeeks','goalPeak','goalSoft','goalSaved'].forEach(id=>{
+    $(id).addEventListener('input',syncGoalFormMode);
+    $(id).addEventListener('change',syncGoalFormMode);
+  });
   $('openDuplicatesBtn').onclick=openDuplicates;
   $('undoDuplicatesBtn').onclick=undoDuplicateCleanup;
   $('deleteDuplicatesBtn').onclick=deleteSelectedDuplicates;
