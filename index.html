@@ -124,6 +124,10 @@ main{min-width:0;padding:24px clamp(18px,3vw,38px) 54px;max-width:1460px;width:1
   position:sticky;top:14px;z-index:15;display:flex;align-items:center;gap:16px;justify-content:space-between;
   padding:14px 16px;border:1px solid var(--border);border-radius:22px;background:var(--nav);box-shadow:0 12px 34px rgba(0,0,0,.12);margin-bottom:22px;
 }
+/* La topbar flota con top:14px (8px en móvil): sin esta máscara, al
+   hacer scroll se ve una franja del texto pasando por encima de su
+   borde superior. La máscara tapa ese hueco con el fondo de la página. */
+.topbar::before{content:"";position:absolute;left:-2px;right:-2px;top:-16px;height:16px;background:linear-gradient(180deg,var(--bg2),var(--bg));z-index:-1;pointer-events:none}
 .topbar h1{font-size:clamp(1.45rem,2.4vw,2.05rem);line-height:1.05;margin:0;letter-spacing:-.035em}
 .topbar p{margin:4px 0 0;color:var(--muted);font-size:.92rem}
 .top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
@@ -369,6 +373,7 @@ body.privacy-on .cal-day{background:var(--panel2)}
 .goal-axis{display:flex;justify-content:space-between;color:var(--muted2);font-size:.72rem;margin:0 2px}
 .goal-line{fill:none;stroke:var(--muted2);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:.55;vector-effect:non-scaling-stroke}
 .goal-line-done{fill:none;stroke:var(--accent);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.goal-line-done-halo{fill:none;stroke:var(--accent);stroke-width:15;stroke-linecap:round;stroke-linejoin:round;opacity:.28;vector-effect:non-scaling-stroke}
 .goal-dot{fill:var(--accent)}
 .goal-here{fill:var(--accent);stroke:var(--panel);stroke-width:3}
 body.privacy-on .goal-chart{filter:blur(5px)}
@@ -1349,8 +1354,10 @@ function moneyInputValue(v){
 }
 function moneyInputText(v){return String(round2(v)).replace('.',',')}
 function round2(n){return Math.round((Number(n)||0)*100)/100}
-const eurFmt=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
-const eur0Fmt=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+/* useGrouping:'always': en es-ES 1378 saldría «1378,00 €» sin separador
+   de miles; queremos «1.378,00 €» en toda la app. */
+const eurFmt=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',useGrouping:'always'});
+const eur0Fmt=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'});
 function moneyText(v,zero=false){return (zero?eur0Fmt:eurFmt).format(round2(v))}
 function money(v,zero=false){return '<span class="amount">'+esc(moneyText(v,zero))+'</span>'}
 function signedMoney(v){const n=round2(v);return '<span class="amount">'+(n>0?'+':n<0?'−':'')+esc(moneyText(Math.abs(n)))+'</span>'}
@@ -2706,10 +2713,10 @@ function filteredMovements(){
    el modo privacidad lo difumine igual que el resto. */
 function moneyCompact(v,round=false){
   const n=Math.abs(round2(v));let text;
-  if(round&&n>=10&&n<1000)text=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0}).format(n)+'€';
-  else if(n<100)text=new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+'€';
-  else if(n<1000)text=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0}).format(n)+'€';
-  else text=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',notation:'compact',maximumFractionDigits:1}).format(n).replace(/\s/g,'');
+  if(round&&n>=10&&n<1000)text=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0,useGrouping:'always'}).format(n)+' €';
+  else if(n<100)text=new Intl.NumberFormat('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2}).format(n)+' €';
+  else if(n<1000)text=new Intl.NumberFormat('es-ES',{maximumFractionDigits:0,useGrouping:'always'}).format(n)+' €';
+  else text=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',notation:'compact',maximumFractionDigits:1}).format(n);
   return '<span class="amount">'+esc(text)+'</span>';
 }
 const WEEKDAY_SHORT=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
@@ -2931,7 +2938,7 @@ function goalCurveSVG(g,amounts){
   const done=goalDoneSet(g);
   let doneSegs='';let run=[];
   const flush=()=>{
-    if(run.length>1)doneSegs+='<polyline class="goal-line-done" points="'+run.join(' ')+'"/>';
+    if(run.length>1)doneSegs+='<polyline class="goal-line-done-halo" points="'+run.join(' ')+'"/><polyline class="goal-line-done" points="'+run.join(' ')+'"/>';
     run=[];
   };
   amounts.forEach((v,i)=>{
@@ -2946,8 +2953,8 @@ function goalCurveSVG(g,amounts){
     const i=doneIdx[0];
     const j=Math.min(amounts.length-1,i+1);
     const mx=(x(i)+x(j))/2,my=(y(amounts[i])+y(amounts[j]))/2;
-    firstDone=(j!==i?'<polyline class="goal-line-done" points="'+x(i).toFixed(1)+','+y(amounts[i]).toFixed(1)+' '+mx.toFixed(1)+','+my.toFixed(1)+'"/>':'')
-      +'<circle class="goal-dot" cx="'+x(i).toFixed(1)+'" cy="'+y(amounts[i]).toFixed(1)+'" r="7"/>';
+    firstDone=(j!==i?'<polyline class="goal-line-done-halo" points="'+x(i).toFixed(1)+','+y(amounts[i]).toFixed(1)+' '+mx.toFixed(1)+','+my.toFixed(1)+'"/><polyline class="goal-line-done" points="'+x(i).toFixed(1)+','+y(amounts[i]).toFixed(1)+' '+mx.toFixed(1)+','+my.toFixed(1)+'"/>':'')
+      +'<circle class="goal-dot" cx="'+x(i).toFixed(1)+'" cy="'+y(amounts[i]).toFixed(1)+'" r="8.5"/>';
   }
   const dots=amounts.map((v,i)=>done.has(i)
     ?'<circle class="goal-dot" cx="'+x(i).toFixed(1)+'" cy="'+y(v).toFixed(1)+'" r="4.5"/>':'').join('');
@@ -4015,7 +4022,7 @@ function openDuplicates(){
     const title=movementTitle(first);
     return '<div class="dup-group '+(g.kind==='near'?'near':'')+'">'
       +'<div class="dup-group-head"><label><input type="checkbox" data-dup-group="'+gi+'" '+(g.kind==='exact'?'checked':'')+'>'
-      +'<span>'+esc(title)+' · '+money(first.amount)+'<div class="hint" style="font-weight:500">'+esc(duplicateTypeLabel(first))+' · '+esc(formatDate(first.date))+' · '+g.movements.length+' copias · sobran '+g.extraCount+' ('+money(g.totalExtra)+')'+(g.movements.some(isCopyMarked)?' · incluye copia marcada «(copia de Drive)»':'')+'</div></span></label>'
+      +'<span>'+esc(title)+' · '+money(first.amount)+'<div class="hint" style="font-weight:500">'+esc(duplicateTypeLabel(first))+' · '+esc(formatDate(first.date))+' · '+g.movements.length+' copia'+(g.movements.length===1?'':'s')+' · '+(g.extraCount===1?'sobra':'sobran')+' '+g.extraCount+' ('+money(g.totalExtra)+')'+(g.movements.some(isCopyMarked)?' · incluye copia marcada «(copia de Drive)»':'')+'</div></span></label>'
       +'<span class="dup-badge '+(g.kind==='near'?'near':'')+'">'+(g.kind==='exact'?'Exacto':'Casi exacto')+'</span></div>'
       +g.movements.map(m=>'<label class="dup-item'+(m.id===g.keeperId?' selected':'')+'"><input type="radio" name="dup-keep-'+gi+'" value="'+esc(m.id)+'" '+(m.id===g.keeperId?'checked':'')+' aria-label="Conservar esta copia">'
         +'<span><strong>'+esc(movementTitle(m))+'</strong> · '+money(m.amount)
@@ -4052,7 +4059,7 @@ async function deleteSelectedDuplicates(){
   closeModal('duplicatesModal');
   confirmAction({
     title:'Eliminar copias duplicadas',
-    message:'Se eliminarán '+extras.length+' copia'+(extras.length===1?'':'s')+' extra de '+selectedGroups+' grupo'+(selectedGroups===1?'':'s')+' ('+moneyText(total)+' en total), conservando una de cada grupo. Antes se guarda una copia previa, podrás deshacerlo y el borrado se sincronizará a Drive para que una copia antigua no las resucite.',
+    message:(extras.length===1?'Se eliminará ':'Se eliminarán ')+extras.length+' copia'+(extras.length===1?'':'s')+' extra de '+selectedGroups+' grupo'+(selectedGroups===1?'':'s')+' ('+moneyText(total)+' en total), conservando una de cada grupo. Antes se guarda una copia previa, podrás deshacerlo y el borrado se sincronizará a Drive para que una copia antigua no las resucite.',
     confirmText:'Eliminar copias',danger:true,
     onConfirm:async()=>{
       await saveSnapshot('antes de limpiar duplicados');
