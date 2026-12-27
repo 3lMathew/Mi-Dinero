@@ -42,7 +42,7 @@
   var isWidget=document.documentElement.dataset.hatchView==='widget';
   var theme=(manual==='dark'||manual==='light'||manual==='elegante')?manual
     :(isWidget?(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')
-              :(window.innerWidth<=760?'light':'dark'));
+              :'light');
   document.documentElement.dataset.theme=theme;
   document.documentElement.style.colorScheme=(theme==='dark'?'dark':'light');
 })();
@@ -61,15 +61,24 @@
   font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
 }
 html[data-theme="light"]{
-  --bg:#f3eee5; --bg2:#ece3d4; --panel:#fffdf8; --panel2:#faf4ea; --panel3:#f3eadc;
-  --border:#e2d5c2; --border-strong:#cdb99f; --text:#2c2118; --muted:#716253; --muted2:#8b7a68;
-  --accent:#e85d04; --accent2:#f59e0b; --accent-ink:#fff7ed; --green:#178a4c; --red:#c93a2e;
-  --blue:#1769aa; --violet:#6d4fc2; --shadow:0 16px 38px rgba(94,68,35,.13);
-  --glow:0 0 0 2px rgba(232,93,4,.55),0 14px 34px rgba(232,93,4,.16);
-  --input:#fffaf1; --track:#eadfcd; --nav:#fffdf8;
-  --card-a:linear-gradient(135deg,#fff8ec 0%,#f3e4cb 55%,#e9d3ae 100%);
-  --card-b:linear-gradient(135deg,#2c2118 0%,#45301d 58%,#1d150f 100%);
+  --bg:#f7f1e5; --bg2:#fbf7ee; --panel:#fffdf8; --panel2:#fffaf1; --panel3:#f3eadc;
+  --border:#e7dac5; --border-strong:#d4bf9f; --text:#172033; --muted:#667085; --muted2:#8a7a68;
+  --accent:#f06414; --accent2:#ff9a3d; --accent-ink:#fff7ed; --green:#178a4c; --red:#c93a2e;
+  --blue:#087f8c; --violet:#6d4fc2; --shadow:0 16px 38px rgba(23,32,51,.11);
+  --glow:0 0 0 2px rgba(240,100,20,.55),0 14px 34px rgba(240,100,20,.16);
+  --input:#fffaf1; --track:#eadfcd; --nav:rgba(255,253,248,.92); --navy:#12233d; --cream:#fff7ea;
+  --card-a:linear-gradient(135deg,#ff7a1a,#e85d04); --card-b:linear-gradient(135deg,#0b8b98,#075e75);
 }
+html[data-theme="light"] .sidebar{background:linear-gradient(180deg,#12233d,#0d1b30);color:#fff7ea;border-color:#243653}
+html[data-theme="light"] .side-kicker,html[data-theme="light"] .saved-status{color:#b9c6d8}
+html[data-theme="light"] .nav-btn{color:#d7e1ee}html[data-theme="light"] .nav-btn:hover{background:rgba(255,255,255,.09);color:#fff}
+html[data-theme="light"] .nav-btn.active{background:linear-gradient(135deg,#f06414,#ff9a3d);color:#fff;border-color:transparent}
+html[data-theme="light"] .side-summary{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16)}html[data-theme="light"] .side-summary .label{color:#b9c6d8}
+html[data-theme="light"] .fund-card{color:#fff;border-color:transparent;background:linear-gradient(135deg,color-mix(in srgb,var(--fund-accent) 88%,#fff),var(--fund-accent) 55%,color-mix(in srgb,var(--fund-accent) 72%,#10233d))}
+html[data-theme="light"] .fund-badge{color:#fff;background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.45)}
+html[data-theme="light"] .fund-card .positive,html[data-theme="light"] .fund-card .negative{color:#fff}
+html[data-theme="light"] .bottom-nav{background:rgba(18,35,61,.92);backdrop-filter:blur(16px);border-color:rgba(255,255,255,.16)}
+html[data-theme="light"] .bottom-nav button{color:#d7e1ee}html[data-theme="light"] .bottom-nav button.active{background:rgba(255,255,255,.16);color:#fff}
 html[data-theme="elegante"]{
   --bg:#f4eee1; --bg2:#eee4d0; --panel:#fffaf0; --panel2:#fbf4e6; --panel3:#f2e8d3;
   --border:#e4d6bc; --border-strong:#cdb691; --text:#232c38; --muted:#6d6a5e; --muted2:#8d8776;
@@ -808,6 +817,24 @@ html[data-hatch-size="watch_round"] .w-monthrow strong{font-size:15px;line-heigh
 html[data-hatch-size="large"] .w-empty h2{font-size:22px;line-height:28px}
 html[data-hatch-size="large"] .w-empty p{font-size:14px;line-height:20px;max-width:30ch}
 .w-loading{height:100%;display:grid;place-items:center;color:var(--muted);font-size:13px;line-height:18px}
+/* Widgets modulares de Inicio: esenciales fijos y resto configurable. */
+.home-widgets-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:22px 2px 14px}
+.home-widgets-head h2{margin:0;font-size:1.18rem}.home-widgets-head p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+.home-modes{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.home-modes button{border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:999px;padding:8px 12px;font-weight:750}
+.home-modes button.active{background:var(--text);color:var(--panel);border-color:var(--text)}
+.home-widget-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:start}
+.home-widget{min-width:0;position:relative}.home-widget.size-s{grid-column:span 4}.home-widget.size-m{grid-column:span 6}.home-widget.size-l{grid-column:span 8}.home-widget.size-xl{grid-column:span 12}
+.home-widget>.panel,.home-widget>.kpi-grid{height:100%;margin:0}.home-widget .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.widget-tools{display:none;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px;padding:8px;border:1px dashed var(--border-strong);border-radius:14px;background:color-mix(in srgb,var(--accent) 7%,var(--panel))}
+body.widgets-editing .widget-tools{display:flex}body.widgets-editing .home-widget[hidden]{display:block!important;opacity:.48}body.widgets-editing .home-widget{outline:1px dashed color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:4px;border-radius:22px}
+.widget-tools strong{margin-right:auto;font-size:.86rem}.widget-tools button{border:1px solid var(--border);background:var(--panel);border-radius:999px;padding:6px 9px;font-weight:750;font-size:.8rem}.widget-tools button.active{background:var(--accent);color:#fff;border-color:transparent}.widget-tools button:disabled{opacity:.4}
+.widget-library{display:none;margin-top:16px}body.widgets-editing .widget-library{display:block}
+.widget-library-list{display:flex;gap:8px;flex-wrap:wrap}.widget-library button{border:1px solid var(--border);background:var(--panel2);border-radius:999px;padding:9px 12px;font-weight:750}
+.home-widget .progress{height:10px;border-radius:999px;background:var(--track);overflow:hidden}.home-widget .progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:inherit}
+.home-widget .plan-list{display:grid;gap:14px}.home-widget .plan-top{display:flex;justify-content:space-between;gap:12px}.home-widget .plan-title{font-weight:800}.home-widget .plan-meta{color:var(--muted);font-size:.86rem;margin-top:3px}
+.show-more-widgets{display:none;margin:14px auto 0}
+@media(max-width:900px){.home-widget.size-s,.home-widget.size-m{grid-column:span 6}.home-widget.size-l,.home-widget.size-xl{grid-column:span 12}}
+@media(max-width:760px){.home-widget-grid{grid-template-columns:1fr}.home-widget.size-s,.home-widget.size-m,.home-widget.size-l,.home-widget.size-xl{grid-column:span 1}.home-widget.mobile-extra{display:none}body.widgets-show-all .home-widget.mobile-extra,body.widgets-editing .home-widget.mobile-extra{display:block}.show-more-widgets{display:flex}body.widgets-show-all .show-more-widgets{display:none}.home-widget .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.home-widget .kpi{min-height:96px;padding:14px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
@@ -866,27 +893,24 @@ html[data-hatch-size="large"] .w-empty p{font-size:14px;line-height:20px;max-wid
         <span id="todosText"></span>
         <button class="btn small" id="todosBtn" type="button">Todos los fondos</button>
       </div>
-      <div class="kpi-grid" id="kpiGrid"></div>
-      <div class="grid-2">
-        <article class="panel chart-panel">
-          <div class="panel-head"><div><h2>Flujo del mes</h2><p class="hint">Saldo acumulado día a día. Toca o pasa el cursor para ver cada punto.</p></div></div>
-          <div class="chart-wrap" id="cashChart"></div>
-        </article>
-        <article class="panel">
-          <div class="panel-head"><div><h2>Gastos por categoría</h2><p class="hint" id="categoryHint"></p></div></div>
-          <div id="categoryBreakdown"></div>
-        </article>
+      <div class="home-widgets-head">
+        <div><h2>Tu panel</h2><p>Lo esencial queda fijo arriba. Esto lo ordenas tú según el momento.</p></div>
+        <div class="home-modes" role="group" aria-label="Modo de Inicio">
+          <button type="button" data-home-mode="normal">Normal</button><button type="button" data-home-mode="ahorro">Ahorro</button><button type="button" data-home-mode="finmes">Fin de mes</button><button type="button" data-home-mode="uberlingen">Überlingen</button>
+          <button class="btn small primary" type="button" id="editWidgetsBtn" aria-pressed="false">Editar widgets</button>
+        </div>
       </div>
-      <div class="grid-equal">
-        <article class="panel">
-          <div class="panel-head"><div><h2>Movimientos recientes</h2><p class="hint" id="recentHint"></p></div><button class="btn small ghost" type="button" data-goto="movements">Ver todos</button></div>
-          <div class="movement-list" id="recentMovements"></div>
-        </article>
-        <article class="panel">
-          <div class="panel-head"><div><h2>Próximos recurrentes</h2><p class="hint">Solo movimientos marcados como recurrentes.</p></div><button class="btn small ghost" type="button" data-goto="planning">Planificación</button></div>
-          <div class="movement-list" id="upcomingHome"></div>
-        </article>
+      <div class="home-widget-grid" id="homeWidgetGrid">
+        <section class="home-widget" data-home-widget="resumen"><div class="widget-tools" data-widget-tools="resumen"></div><div class="kpi-grid" id="kpiGrid"></div></section>
+        <section class="home-widget" data-home-widget="flujo"><div class="widget-tools" data-widget-tools="flujo"></div><article class="panel chart-panel"><div class="panel-head"><div><h2>Flujo del mes</h2><p class="hint">Saldo acumulado día a día. Toca o pasa el cursor para ver cada punto.</p></div></div><div class="chart-wrap" id="cashChart"></div></article></section>
+        <section class="home-widget" data-home-widget="categorias"><div class="widget-tools" data-widget-tools="categorias"></div><article class="panel"><div class="panel-head"><div><h2>Gastos por categoría</h2><p class="hint" id="categoryHint"></p></div></div><div id="categoryBreakdown"></div></article></section>
+        <section class="home-widget" data-home-widget="objetivo"><div class="widget-tools" data-widget-tools="objetivo"></div><article class="panel"><div class="panel-head"><div><h2>Objetivo</h2><p class="hint" id="homeGoalHint"></p></div><button class="btn small ghost" type="button" data-goto="objetivos">Ver objetivos</button></div><div id="homeGoal"></div></article></section>
+        <section class="home-widget" data-home-widget="presupuestos"><div class="widget-tools" data-widget-tools="presupuestos"></div><article class="panel"><div class="panel-head"><div><h2>Presupuestos</h2><p class="hint" id="homeBudgetHint"></p></div><button class="btn small ghost" type="button" data-goto="planning">Planificación</button></div><div id="homeBudgets"></div></article></section>
+        <section class="home-widget" data-home-widget="movimientos"><div class="widget-tools" data-widget-tools="movimientos"></div><article class="panel"><div class="panel-head"><div><h2>Movimientos recientes</h2><p class="hint" id="recentHint"></p></div><button class="btn small ghost" type="button" data-goto="movements">Ver todos</button></div><div class="movement-list" id="recentMovements"></div></article></section>
+        <section class="home-widget" data-home-widget="proximos"><div class="widget-tools" data-widget-tools="proximos"></div><article class="panel"><div class="panel-head"><div><h2>Próximos pagos</h2><p class="hint">Solo movimientos marcados como recurrentes.</p></div><button class="btn small ghost" type="button" data-goto="planning">Planificación</button></div><div class="movement-list" id="upcomingHome"></div></article></section>
       </div>
+      <button class="btn small show-more-widgets" type="button" id="showMoreWidgetsBtn">Ver todos los widgets</button>
+      <article class="panel widget-library" id="widgetLibrary"><div class="panel-head"><div><h2>Añadir widget</h2><p class="hint">Los ocultos siguen existiendo en su pestaña. Toca para volver a ponerlos en Inicio.</p></div></div><div class="widget-library-list" id="widgetLibraryList"></div></article>
     </section>
 
     <section class="section" id="section-movements" aria-labelledby="sectionTitle">
@@ -1002,7 +1026,7 @@ html[data-hatch-size="large"] .w-empty p{font-size:14px;line-height:20px;max-wid
           <div class="field" style="margin-bottom:14px"><label>Tema</label>
             <div class="segmented" id="themeSegmented" role="group" aria-label="Tema">
               <button type="button" data-theme-choice="dark">Oscuro cálido</button>
-              <button type="button" data-theme-choice="light">Claro beige</button>
+              <button type="button" data-theme-choice="light">Crema viva</button>
               <button type="button" data-theme-choice="elegante">Elegante</button>
             </div>
           </div>
@@ -1240,7 +1264,7 @@ function palette(){return document.documentElement.dataset.theme==='elegante'?PA
 const FUND_COLORS=[
   {hex:'#ff7a1a',label:'Naranja'},{hex:'#4a90d9',label:'Azul'},
   {hex:'#3fae6a',label:'Verde'},{hex:'#8b6fd8',label:'Violeta'},
-  {hex:'#e05a7a',label:'Rosa'},{hex:'#2aa8a0',label:'Turquesa'},
+  {hex:'#e05a7a',label:'Rosa'},{hex:'#0891b2',label:'Turquesa'},{hex:'#2aa8a0',label:'Verde azulado'},
   {hex:'#d99a2b',label:'Dorado'},{hex:'#d94f3d',label:'Rojo'}
 ];
 function validFundColor(v){const hex=String(v||'').trim().toLowerCase();return FUND_COLORS.some(c=>c.hex===hex)?hex:''}
@@ -1394,18 +1418,41 @@ function formatDateTime(iso){
   const d=new Date(iso);if(Number.isNaN(d.getTime()))return '';
   return new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(d);
 }
+const HOME_WIDGETS=[
+ {id:'resumen',label:'Resumen del mes',size:'m'},{id:'flujo',label:'Flujo',size:'l'},
+ {id:'categorias',label:'Categorías',size:'m'},{id:'objetivo',label:'Objetivo',size:'m'},
+ {id:'presupuestos',label:'Presupuestos',size:'m'},{id:'movimientos',label:'Movimientos recientes',size:'m'},
+ {id:'proximos',label:'Próximos pagos',size:'m'}];
+const HOME_MODES={
+ normal:['resumen','flujo','categorias','objetivo','presupuestos','movimientos','proximos'],
+ ahorro:['objetivo','resumen','flujo','presupuestos','categorias','movimientos','proximos'],
+ finmes:['presupuestos','proximos','resumen','categorias','flujo','movimientos','objetivo'],
+ uberlingen:['objetivo','presupuestos','proximos','resumen','flujo','categorias','movimientos']};
+function defaultHomeWidgets(){return {mode:'normal',updatedAt:'',items:HOME_WIDGETS.map(w=>({id:w.id,visible:true,size:w.size}))}}
+function cleanHomeWidgets(raw){
+ const base=defaultHomeWidgets();if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
+ const mode=Object.prototype.hasOwnProperty.call(HOME_MODES,raw.mode)?raw.mode:'normal';const seen=new Set();const items=[];
+ (Array.isArray(raw.items)?raw.items:[]).slice(0,HOME_WIDGETS.length).forEach(item=>{
+   if(!item||typeof item!=='object')return;const def=HOME_WIDGETS.find(w=>w.id===item.id);
+   if(!def||seen.has(def.id))return;seen.add(def.id);
+   items.push({id:def.id,visible:item.visible!==false,size:['s','m','l','xl'].includes(item.size)?item.size:def.size});
+ });
+ HOME_WIDGETS.forEach(w=>{if(!seen.has(w.id))items.push({id:w.id,visible:true,size:w.size})});
+ return {mode,updatedAt:validIsoTime(raw.updatedAt),items};
+}
 function defaultState(){
   return {
     version:3,movements:[],
     sources:['Familia','Naturata','Bizum colegas','Otra fuente'],
     funds:['Mateo','Familia'],
-    fundColors:{Mateo:'#ff7a1a',Familia:'#4a90d9'},archivedFunds:[],fundEndDates:{},
+    fundColors:{Mateo:'#ff7a1a',Familia:'#0891b2'},archivedFunds:[],fundEndDates:{},
     categories:['Comida','Restaurante','Otro','Ocio','Transporte','Vivienda','Servicios','Compras','Salud','Estudios','Trabajo Verano'],
     openingBalances:{Mateo:0,Familia:0},sourceOpeningBalances:{},balanceAdjustments:{},
     goals:[],budgets:{},destinationsMigrated:true,
     /* Marcas de borrado (tombstones): sin ellas, fusionar con la copia
        antigua de otro dispositivo resucitaba lo borrado y duplicaba. */
     tombstones:[],budgetUpdatedAt:{},fundAddedAt:{},fundEndDatesUpdatedAt:{},
+    homeWidgets:defaultHomeWidgets(),
     meta:{started:false,demo:false,demoOpening:{},demoBudgets:{}},
     sync:{schemaVersion:STATE_SCHEMA_VERSION,updatedAt:'',revision:0,lastDeviceId:''}
   };
@@ -1672,6 +1719,7 @@ function normalizeInternal(raw){
     Object.entries(raw.fundColors).forEach(([k,v])=>{const hex=validFundColor(v);if(hex&&funds.includes(String(k).trim()))fundColors[String(k).trim()]=hex});
   }
   funds.forEach(f=>{if(!fundColors[f])fundColors[f]=nextFundColor(Object.values(fundColors))});
+  if(fundColors.Familia==='#4a90d9')fundColors.Familia='#0891b2';
   const fundEndDates={};
   const hasEndDates=!!(raw.fundEndDates&&typeof raw.fundEndDates==='object');
   if(hasEndDates){
@@ -1713,6 +1761,7 @@ function normalizeInternal(raw){
     goals,
     budgets,destinationsMigrated:raw.destinationsMigrated!==false,
     tombstones:cleanTombstones(raw.tombstones),
+    homeWidgets:cleanHomeWidgets(raw.homeWidgets),
     budgetUpdatedAt:cleanTimeMap(raw.budgetUpdatedAt),
     fundAddedAt:Object.fromEntries(Object.entries(cleanTimeMap(raw.fundAddedAt)).filter(([f])=>funds.includes(f))),
     fundEndDatesUpdatedAt:Object.fromEntries(Object.entries(cleanTimeMap(raw.fundEndDatesUpdatedAt)).filter(([f])=>funds.includes(f))),
@@ -1784,6 +1833,7 @@ function parseBackup(raw){
     sourceOpeningBalances:data.sourceOpeningBalances||{},balanceAdjustments:data.balanceAdjustments||{},
     goals:data.goals||[],budgets:data.budgets||{},destinationsMigrated:data.destinationsMigrated!==false,
     tombstones:Array.isArray(data.tombstones)?data.tombstones:[],
+    homeWidgets:(data.homeWidgets&&typeof data.homeWidgets==='object')?data.homeWidgets:undefined,
     budgetUpdatedAt:(data.budgetUpdatedAt&&typeof data.budgetUpdatedAt==='object')?data.budgetUpdatedAt:{},
     fundAddedAt:(data.fundAddedAt&&typeof data.fundAddedAt==='object')?data.fundAddedAt:{},
     fundEndDatesUpdatedAt:(data.fundEndDatesUpdatedAt&&typeof data.fundEndDatesUpdatedAt==='object')?data.fundEndDatesUpdatedAt:{},
@@ -1821,7 +1871,8 @@ function exportData(sourceState){
       tombstones:clone(src.tombstones||[]),
       budgetUpdatedAt:clone(src.budgetUpdatedAt||{}),
       fundAddedAt:clone(src.fundAddedAt||{}),
-      fundEndDatesUpdatedAt:clone(src.fundEndDatesUpdatedAt||{})}
+      fundEndDatesUpdatedAt:clone(src.fundEndDatesUpdatedAt||{}),
+      homeWidgets:cleanHomeWidgets(src.homeWidgets)}
   };
 }
 
@@ -2185,6 +2236,8 @@ function mergeDriveStates(localRaw,remoteRaw){
   });
   if(!funds.length)funds=cleanList(newer.funds,newer.funds,LIMITS.funds);
 
+  const localWidgets=cleanHomeWidgets(local.homeWidgets),remoteWidgets=cleanHomeWidgets(remote.homeWidgets);
+  const homeWidgets=(localWidgets.updatedAt||'')>=(remoteWidgets.updatedAt||'')?localWidgets:remoteWidgets;
   const categories=cleanList(local.categories.concat(remote.categories),local.categories);
   const sources=cleanList(local.sources.concat(remote.sources),local.sources);
   const mapConflict=()=>{conflicts++};
@@ -2194,7 +2247,7 @@ function mergeDriveStates(localRaw,remoteRaw){
     sourceOpeningBalances:mergeDriveMaps(local.sourceOpeningBalances,remote.sourceOpeningBalances,newerIsLocal,mapConflict),
     balanceAdjustments:mergeDriveMaps(local.balanceAdjustments,remote.balanceAdjustments,newerIsLocal,mapConflict),
     destinationsMigrated:true,
-    tombstones,budgetUpdatedAt,fundAddedAt,fundEndDatesUpdatedAt,
+    tombstones,budgetUpdatedAt,fundAddedAt,fundEndDatesUpdatedAt,homeWidgets,
     meta:{started:!!(local.meta.started||remote.meta.started),
       demo:!!(local.meta.demo&&remote.meta.demo),
       demoOpening:(local.meta.demo&&remote.meta.demo)?clone(newer.meta.demoOpening||{}):{},
@@ -2635,6 +2688,50 @@ function renderEmptyState(){
   $('emptyState').innerHTML='<div class="empty-state"><div><h2>Empieza con tu copia o desde cero.</h2><p>Importa el JSON de tu Mi Dinero anterior para recuperar movimientos, fondos, categorías, presupuestos y saldos. Si prefieres probar primero, carga una demostración claramente marcada y elimínala cuando quieras. En <strong>Ajustes → Fondos / tarjetas</strong> eliges cuántas tarjetas tienes: una, dos, tres o las que necesites.</p></div><div class="empty-actions"><label class="btn primary magnetic" for="importFile" tabindex="0" role="button">'+icon('upload')+' Importar mi JSON</label><button class="btn magnetic" type="button" data-action="start-fresh">Empezar desde cero</button><button class="btn ghost" type="button" data-action="demo">Ver datos de demostración</button><p class="hint" style="margin:2px 0 0">Si al tocar «Importar mi JSON» no se abre el selector de archivos en tu dispositivo, ve a Ajustes y pega allí el contenido del JSON.</p></div></div>';
   attachMagnetic($('emptyState'));
 }
+let widgetsEditing=false;
+function homeWidgetLabel(id){const w=HOME_WIDGETS.find(x=>x.id===id);return w?w.label:id}
+function renderHomeWidgets(){
+ const cfg=cleanHomeWidgets(state.homeWidgets);state.homeWidgets=cfg;
+ const grid=$('homeWidgetGrid');if(!grid)return;
+ $$('[data-home-mode]').forEach(b=>b.classList.toggle('active',b.dataset.homeMode===cfg.mode));
+ const editBtn=$('editWidgetsBtn');if(editBtn){editBtn.textContent=widgetsEditing?'Listo':'Editar widgets';editBtn.setAttribute('aria-pressed',String(widgetsEditing))}
+ document.body.classList.toggle('widgets-editing',widgetsEditing);
+ let visibleIndex=0;
+ cfg.items.forEach((item,index)=>{
+   const el=grid.querySelector('[data-home-widget="'+item.id+'"]');if(!el)return;
+   grid.appendChild(el);
+   el.className='home-widget size-'+item.size;
+   el.hidden=!item.visible&&!widgetsEditing;
+   if(item.visible){visibleIndex++;if(visibleIndex>4)el.classList.add('mobile-extra')}
+   const tools=el.querySelector('[data-widget-tools]');
+   if(tools)tools.innerHTML='<strong>'+esc(homeWidgetLabel(item.id))+'</strong>'
+     +'<button type="button" data-widget-move="'+item.id+'" data-dir="-1" '+(index===0?'disabled':'')+' aria-label="Subir '+esc(homeWidgetLabel(item.id))+'">↑</button>'
+     +'<button type="button" data-widget-move="'+item.id+'" data-dir="1" '+(index===cfg.items.length-1?'disabled':'')+' aria-label="Bajar '+esc(homeWidgetLabel(item.id))+'">↓</button>'
+     +['s','m','l','xl'].map(size=>'<button type="button" data-widget-size="'+item.id+'" data-size="'+size+'" class="'+(item.size===size?'active':'')+'" aria-pressed="'+(item.size===size)+'">'+size.toUpperCase()+'</button>').join('')
+     +'<button type="button" data-widget-toggle="'+item.id+'">'+(item.visible?'Ocultar':'Mostrar')+'</button>';
+ });
+ const hidden=cfg.items.filter(x=>!x.visible);
+ $('widgetLibraryList').innerHTML=hidden.length?hidden.map(x=>'<button type="button" data-widget-toggle="'+x.id+'">＋ '+esc(homeWidgetLabel(x.id))+'</button>').join(''):'<span class="hint">Todos los widgets están en Inicio.</span>';
+ $('showMoreWidgetsBtn').hidden=visibleIndex<=4;
+}
+async function updateHomeWidgets(mutator,reason){
+ const cfg=cleanHomeWidgets(state.homeWidgets);mutator(cfg);cfg.updatedAt=new Date().toISOString();
+ state.homeWidgets=cleanHomeWidgets(cfg);renderHome();await persistNow(reason||'widgets de Inicio');
+}
+function renderHomeGoalAndBudgets(scope){
+ const goals=state.goals.filter(g=>selectedFund==='all'?fundVisibleInMonth(g.fund,selectedMonth):g.fund===selectedFund);
+ const goal=goals.slice().sort((a,b)=>(goalSavedAmount(b)/Math.max(1,b.target))-(goalSavedAmount(a)/Math.max(1,a.target)))[0];
+ $('homeGoalHint').textContent=scope;
+ $('homeGoal').innerHTML=goal?(()=>{const saved=goalSavedAmount(goal),ratio=goal.target>0?Math.min(100,saved/goal.target*100):0;
+   return '<div class="plan-list"><div><div class="plan-top"><div><div class="plan-title">'+esc(goal.name)+'</div><div class="plan-meta">'+money(saved)+' de '+money(goal.target)+' · '+esc(goal.fund)+' · '+esc(GOAL_MODE_LABELS[goal.mode]||'Sin plan semanal')+'</div></div><strong>'+pct(ratio)+'</strong></div><div class="progress" style="margin-top:10px"><div style="width:'+ratio+'%"></div></div><p class="hint">Faltan '+money(Math.max(0,goal.target-saved))+'. Reservado en la tarjeta, sin crear un gasto.</p></div></div>'})()
+   :emptyNote('Todavía no hay objetivos para esta vista. Crea uno en Objetivos.');
+ const spent={};categoryTotals().forEach(c=>spent[c.name]=c.total);
+ const entries=Object.entries(state.budgets).sort((a,b)=>((spent[b[0]]||0)/b[1])-((spent[a[0]]||0)/a[1])).slice(0,4);
+ $('homeBudgetHint').textContent=monthLabel(selectedMonth)+' · '+scope;
+ $('homeBudgets').innerHTML=entries.length?'<div class="plan-list">'+entries.map(([cat,limit])=>{const used=spent[cat]||0,ratio=limit>0?used/limit*100:0;
+   return '<div><div class="plan-top"><div><div class="plan-title">'+esc(cat)+'</div><div class="plan-meta">'+money(used)+' de '+money(limit)+' · '+(used>limit?'<span class="negative">te pasas por '+money(used-limit)+'</span>':'quedan '+money(limit-used))+'</div></div><strong class="'+(used>limit?'negative':'positive')+'">'+pct(ratio)+'</strong></div><div class="progress" style="margin-top:8px"><div style="width:'+Math.min(100,ratio)+'%"></div></div></div>'}).join('')+'</div>'
+   :emptyNote('Todavía no tienes presupuestos. Añade el primero en Planificación.');
+}
 function renderHome(){
   renderBanners();renderEmptyState();
   $('monthLabel').textContent=monthLabel(selectedMonth);
@@ -2675,11 +2772,13 @@ function renderHome(){
       :fundVisibleInMonth(m.fund,selectedMonth))))).slice(0,6);
   $('recentHint').textContent=scope+' · últimos registros';
   $('recentMovements').innerHTML=recent.length?recent.map(m=>movementRow(m)).join(''):emptyNote('Aún no hay movimientos para esta vista. Añade el primero con el botón +.');
+  renderHomeGoalAndBudgets(scope);
   const upcoming=upcomingRecurring(5);
   $('upcomingHome').innerHTML=upcoming.length?upcoming.map(x=>movementRow(Object.assign({},x.movement,{date:x.date}))).join(''):emptyNote('No hay próximos recurrentes marcados para esta vista.');
   if(!visibleFunds.length){
     grid.innerHTML=emptyNote('No hay tarjetas activas en '+monthLabel(selectedMonth).toLowerCase()+'. Reactiva una o añade una nueva en Ajustes → Fondos / tarjetas.');
   }
+  renderHomeWidgets();
   attachMagnetic($('fundCards'));
 }
 function periodRange(){
@@ -3255,7 +3354,7 @@ function buildNav(){
 }
 const THEMES={
   dark:{label:'Oscuro cálido',next:'light',nextIcon:'sun'},
-  light:{label:'Claro beige',next:'elegante',nextIcon:'sparkle'},
+  light:{label:'Crema viva',next:'elegante',nextIcon:'sparkle'},
   elegante:{label:'Elegante',next:'dark',nextIcon:'moon'}
 };
 function currentTheme(){const t=document.documentElement.dataset.theme;return THEMES[t]?t:'dark'}
@@ -4613,6 +4712,16 @@ function bindEvents(){
     if(nav&&SECTIONS.some(s=>s.id===nav.dataset.section)){setSection(nav.dataset.section);return}
     const goto=e.target.closest('[data-goto]');
     if(goto){setSection(goto.dataset.goto);return}
+    const homeMode=e.target.closest('[data-home-mode]');
+    if(homeMode){await updateHomeWidgets(cfg=>{cfg.mode=homeMode.dataset.homeMode;const order=HOME_MODES[cfg.mode]||HOME_MODES.normal;cfg.items.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));cfg.items.forEach(x=>{x.visible=true})},'modo de Inicio');toast('Modo '+homeMode.textContent.trim()+' activado en Inicio.');return}
+    if(e.target.closest('#editWidgetsBtn')){widgetsEditing=!widgetsEditing;document.body.classList.remove('widgets-show-all');renderHome();return}
+    if(e.target.closest('#showMoreWidgetsBtn')){document.body.classList.add('widgets-show-all');return}
+    const widgetToggle=e.target.closest('[data-widget-toggle]');
+    if(widgetToggle){await updateHomeWidgets(cfg=>{const item=cfg.items.find(x=>x.id===widgetToggle.dataset.widgetToggle);if(item)item.visible=!item.visible},'mostrar u ocultar widget');return}
+    const widgetMove=e.target.closest('[data-widget-move]');
+    if(widgetMove){await updateHomeWidgets(cfg=>{const i=cfg.items.findIndex(x=>x.id===widgetMove.dataset.widgetMove),j=i+Number(widgetMove.dataset.dir);if(i>=0&&j>=0&&j<cfg.items.length){const t=cfg.items[i];cfg.items[i]=cfg.items[j];cfg.items[j]=t}},'reordenar widgets');return}
+    const widgetSize=e.target.closest('[data-widget-size]');
+    if(widgetSize){await updateHomeWidgets(cfg=>{const item=cfg.items.find(x=>x.id===widgetSize.dataset.widgetSize);if(item)item.size=widgetSize.dataset.size},'tamaño de widget');return}
     const close=e.target.closest('[data-close]');
     if(close){closeModal(close.dataset.close);return}
     const fund=e.target.closest('[data-select-fund]');

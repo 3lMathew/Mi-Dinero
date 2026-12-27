@@ -2,12 +2,12 @@
    Financial data itself is stored by the app in IndexedDB/localStorage,
    never in this cache.
 
-   v2: navigations and index.html always revalidate against the network
+   v3: navigations and index.html always revalidate against the network
    (cache:'no-cache'), so a freshly published build is not stuck behind
    the HTTP cache or this worker; the cached shell is only the offline
    fallback. Only same-origin GET responses are cached — Google sign-in
    and Drive API traffic is never intercepted into the cache. */
-const CACHE = 'mi-dinero-shell-v2';
+const CACHE = 'mi-dinero-shell-v3';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {
