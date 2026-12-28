@@ -7,7 +7,7 @@
    the HTTP cache or this worker; the cached shell is only the offline
    fallback. Only same-origin GET responses are cached — Google sign-in
    and Drive API traffic is never intercepted into the cache. */
-const CACHE = 'mi-dinero-shell-v11';
+const CACHE = 'mi-dinero-shell-v12';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', (event) => {

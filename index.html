@@ -437,6 +437,23 @@ body.privacy-on .goal-chart{filter:blur(5px)}
 .drive-pill[data-state="error"] i{background:var(--red)}
 .drive-pill[data-state="busy"] i{background:var(--accent);animation:drivePulse 1.1s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.drive-pill[data-state="busy"] i{animation:none}}
+.recovery-panel{border:2px solid var(--accent);margin-bottom:18px}
+.recovery-panel h2{font-size:1.35rem}.recovery-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.recovery-actions .btn{flex:1 1 220px;padding:15px}
+.recovery-list{display:grid;gap:10px;margin-top:12px}.recovery-card{border:1px solid var(--border);background:var(--panel2);border-radius:16px;padding:14px;min-width:0}
+.recovery-card.best{border-color:var(--green);box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 28%,transparent)}
+.recovery-card h3{margin:0 0 6px;font-size:1rem;overflow-wrap:anywhere}.recovery-counts{color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.recovery-card .drive-actions{margin-top:10px}.recovery-error{color:var(--red);overflow-wrap:anywhere}
+.skeleton{display:grid;gap:10px}.skeleton span{display:block;height:74px;border-radius:16px;background:linear-gradient(100deg,var(--panel2) 35%,color-mix(in srgb,var(--accent) 14%,var(--panel2)) 50%,var(--panel2) 65%);background-size:220% 100%;animation:skeletonSweep 1.15s linear infinite}
+@keyframes skeletonSweep{to{background-position:-220% 0}}
+.btn{position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}.btn:active{transform:scale(.975)}
+.btn.morph-ok{background:var(--green)!important;color:#fff!important}.btn.morph-ok::after{content:' ✓';font-weight:900}
+.btn.hold-confirm{--hold:0%}.btn.hold-confirm::before{content:'';position:absolute;inset:0;width:var(--hold);background:rgba(255,255,255,.28);pointer-events:none}
+.field input.live-invalid{border-color:var(--red)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.field input.live-valid{border-color:var(--green)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 16%,transparent)}
+.live-feedback{min-height:1.25em;font-size:.86rem;color:var(--muted);margin-top:5px}.live-feedback.bad{color:var(--red)}.live-feedback.good{color:var(--green)}
+.bottom-nav button,.nav-btn{transition:transform .28s cubic-bezier(.2,1.6,.35,1),background .2s ease,color .2s ease}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.42s}
+@media (prefers-reduced-motion:reduce){.skeleton span{animation:none}.btn,.bottom-nav button,.nav-btn{transition:none}::view-transition-old(root),::view-transition-new(root){animation:none}}
 .dup-summary{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}
 .dup-group{border:1px solid var(--border);background:var(--panel2);border-radius:17px;padding:15px 16px;margin-bottom:12px}
 .dup-group.near{border-style:dashed}
@@ -1687,6 +1704,15 @@ html[data-theme="cristal"] .choice-orb{animation:jellyChoice 8s ease-in-out infi
     </section>
 
     <section class="section" id="section-settings" aria-labelledby="sectionTitle">
+      <article class="panel recovery-panel" id="recoveryPanel">
+        <div class="panel-head"><div><h2>Recuperar datos</h2><p class="hint"><strong>Primero solo mirar, sin subir nada.</strong> Busca la copia actual de Drive, sus revisiones anteriores y las copias locales. Verás fechas y conteos antes de restaurar o combinar. Hazlo primero en un solo dispositivo.</p></div></div>
+        <div class="recovery-actions">
+          <button class="btn primary" type="button" id="recoveryDriveBtn">Buscar copias en Google Drive</button>
+          <button class="btn" type="button" id="recoveryLocalBtn">Ver copias de este dispositivo</button>
+        </div>
+        <div class="drive-status" id="recoveryStatus" data-state="idle"><span class="drive-dot" aria-hidden="true"></span><div><strong id="recoveryStatusTitle">Recuperación en solo lectura</strong><div class="drive-status-text" id="recoveryStatusText" role="status" aria-live="polite">Buscar copias no sincroniza ni sube tu estado actual. La sincronización queda pausada tras restaurar hasta que pulses «Sincronizar ahora».</div></div></div>
+        <div class="recovery-list" id="recoveryList" aria-live="polite"></div>
+      </article>
       <div class="settings-grid">
         <article class="panel">
           <div class="panel-head"><div><h2>Apariencia y privacidad</h2><p class="hint">Dos mundos completos, mismos datos. La elección se recuerda en este dispositivo; el botón de arriba cambia entre ellos al instante.</p></div></div>
@@ -1793,7 +1819,7 @@ html[data-theme="cristal"] .choice-orb{animation:jellyChoice 8s ease-in-out infi
       </div>
       <div class="amount-field">
         <label for="movAmount">Importe</label>
-        <div class="amount-input-wrap"><span aria-hidden="true">€</span><input id="movAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required></div>
+        <div class="amount-input-wrap"><span aria-hidden="true">€</span><input id="movAmount" type="text" inputmode="decimal" autocomplete="off" placeholder="0,00" required aria-describedby="movAmountFeedback"></div><div class="live-feedback" id="movAmountFeedback" aria-live="polite"></div>
       </div>
       <div id="singleFundWrap" class="field" style="margin-top:18px"><label id="singleFundLabel">Fondo</label><div class="chip-group" id="fundChips"></div></div>
       <div id="transferFundsWrap" class="form-grid" style="margin-top:18px" hidden>
@@ -1901,7 +1927,7 @@ const DRIVE_SYNC={enabled:true,scope:'https://www.googleapis.com/auth/drive.appd
   clientId:'346050153127-jmh2rm71n278s1j60221ah3arfa9sh3n.apps.googleusercontent.com'};
 function readDriveMeta(){
   const base={connected:false,fileId:'',baseFingerprint:'',baseRemoteModifiedTime:'',
-    baseRemoteHeadRevisionId:'',lastSyncAt:'',lastRemoteRevision:0};
+    baseRemoteHeadRevisionId:'',lastSyncAt:'',lastRemoteRevision:0,syncPaused:false,fingerprintVersion:0};
   try{
     const raw=JSON.parse(localStorage.getItem(LS_DRIVE_META)||'null');
     if(!raw||typeof raw!=='object'||Array.isArray(raw))return base;
@@ -1911,7 +1937,8 @@ function readDriveMeta(){
       baseRemoteModifiedTime:str(raw.baseRemoteModifiedTime,40),
       baseRemoteHeadRevisionId:str(raw.baseRemoteHeadRevisionId,160),
       lastSyncAt:str(raw.lastSyncAt,40),
-      lastRemoteRevision:Math.max(0,Math.floor(num(raw.lastRemoteRevision)))};
+      lastRemoteRevision:Math.max(0,Math.floor(num(raw.lastRemoteRevision))),syncPaused:raw.syncPaused===true,
+      fingerprintVersion:Math.max(0,Math.floor(num(raw.fingerprintVersion)))};
   }catch(e){return base}
 }
 function writeDriveMeta(patch){
@@ -2566,16 +2593,46 @@ function contentFingerprint(value){
   };
   return hash(0)+hash(0x9e3779b9)+':'+text.length;
 }
+function stateCounts(sourceState){
+  const s=sourceState||{};
+  return {movements:Array.isArray(s.movements)?s.movements.filter(m=>m&&!m.demo).length:0,
+    funds:Array.isArray(s.funds)?s.funds.length:0,
+    goals:Array.isArray(s.goals)?s.goals.filter(g=>g&&!g.demo).length:0,
+    budgets:Object.keys(s.budgets||{}).length,
+    tombstones:Array.isArray(s.tombstones)?s.tombstones.length:0,
+    movementTombstones:Array.isArray(s.tombstones)?s.tombstones.filter(t=>t&&t.kind==='movement').length:0,
+    opening:Object.values(s.openingBalances||{}).filter(v=>num(v)!==0).length};
+}
+function completenessScore(sourceState){const c=stateCounts(sourceState);return c.movements*1000+c.goals*100+c.budgets*10+c.funds+c.opening}
+function uploadCatastrophe(localState,remoteState){
+  const local=stateCounts(localState),remote=stateCounts(remoteState);
+  if(remote.movements<=0)return '';
+  const drop=remote.movements-local.movements;
+  const drastic=local.movements===0||drop>=Math.max(10,Math.ceil(remote.movements*.5));
+  if(!drastic)return '';
+  if(local.movementTombstones>=drop)return '';
+  return 'Bloqueado por seguridad: Drive tiene '+remote.movements+' movimientos y este estado solo '+local.movements+'. No se ha subido nada. Usa Ajustes → Recuperar datos y revisa las copias/revisiones.';
+}
+function localStateFingerprint(sourceState){
+  const data=exportData(sourceState).data;
+  const byContent=(a,b)=>canonicalStringify(a)<canonicalStringify(b)?-1:1;
+  ['m','goals','tombstones'].forEach(k=>{if(Array.isArray(data[k]))data[k]=data[k].slice().sort(byContent)});
+  ['i','c','e','destinations','archivedFunds'].forEach(k=>{if(Array.isArray(data[k]))data[k]=data[k].slice().sort()});
+  return contentFingerprint(data);
+}
 function stateFingerprint(sourceState){
   const data=exportData(sourceState).data;
+  /* Huella de sincronización v2: lo visual (widgets/color) y el orden
+     no son ediciones del usuario y nunca deben parecer cambios. */
+  delete data.homeWidgets;delete data.fundColors;
   /* El orden de listas no es un cambio de datos: si cada dispositivo
      ordena categorías/movimientos a su manera, la huella cambiaba en
      cada sincronización y los dos dispositivos se re-subían la copia
      el uno al otro sin parar (la «recarga continua» al sincronizar). */
   const byContent=(a,b)=>canonicalStringify(a)<canonicalStringify(b)?-1:1;
   ['m','goals','tombstones'].forEach(k=>{if(Array.isArray(data[k]))data[k]=data[k].slice().sort(byContent)});
-  ['i','c'].forEach(k=>{if(Array.isArray(data[k]))data[k]=data[k].slice().sort()});
-  return contentFingerprint(data);
+  ['i','c','e','destinations','archivedFunds'].forEach(k=>{if(Array.isArray(data[k]))data[k]=data[k].slice().sort()});
+  return 'v2:'+contentFingerprint(data);
 }
 function stateHasRealData(sourceState){
   const s=sourceState||{};
@@ -2616,8 +2673,8 @@ function driveReconcileDecision(input){
   if(input.localHasReal&&!input.remoteHasReal)return 'upload-local';
   if(!baseFp)return 'merge';
   const localChanged=localFp!==baseFp,remoteChanged=remoteFp!==baseFp;
-  if(localChanged&&!remoteChanged)return 'upload-local';
-  if(remoteChanged&&!localChanged)return 'adopt-remote';
+  if(localChanged&&!remoteChanged)return input.uploadBlocked?'merge':'upload-local';
+  if(remoteChanged&&!localChanged)return input.adoptBlocked?'merge':'adopt-remote';
   if(localChanged&&remoteChanged)return 'merge-conflict';
   return 'same';
 }
@@ -3017,9 +3074,20 @@ async function idbPut(key,value){
   como un único archivo en la carpeta privada de cada usuario, sin
   cambiar las pantallas y sin que exista un servidor propio.
 */
+function chooseWrapper(a,b){
+  if(!a)return b;if(!b)return a;
+  const sa=completenessScore(a.state),sb=completenessScore(b.state);
+  const ma=stateCounts(a.state).movements,mb=stateCounts(b.state).movements;
+  /* Una copia vacía/parcial más nueva no gana a una completa anterior. */
+  if(Math.abs(ma-mb)>=10||(Math.max(ma,mb)>=5&&Math.min(ma,mb)<=Math.max(ma,mb)/2))return ma>mb?a:b;
+  const ra=Math.max(0,Math.floor(num(a.revision))),rb=Math.max(0,Math.floor(num(b.revision)));
+  if(Math.abs(sa-sb)>5000)return sa>sb?a:b;
+  if(ra!==rb)return ra>rb?a:b;
+  return new Date(envelopeTime(b))>new Date(envelopeTime(a))?b:a;
+}
 const StorageAdapter={
-  envelope(snapshotState,reason,stamp=true){
-    const now=new Date().toISOString();
+  envelope(snapshotState,reason,stamp=true,preserveTime=''){
+    const now=preserveTime||new Date().toISOString();
     if(stamp){
       snapshotState.sync=snapshotState.sync||{schemaVersion:STATE_SCHEMA_VERSION,updatedAt:'',revision:0,lastDeviceId:''};
       snapshotState.sync.schemaVersion=STATE_SCHEMA_VERSION;
@@ -3036,7 +3104,7 @@ const StorageAdapter={
     try{const w=await idbGet('state');if(validWrapper(w))primary=w;storageInfo.indexedDB=true}
     catch(e){storageInfo.indexedDB=false;console.warn('IndexedDB no disponible; se usará la copia espejo',e)}
     let chosen=null;
-    if(primary&&mirror)chosen=(new Date(envelopeTime(mirror))>new Date(envelopeTime(primary)))?mirror:primary;
+    if(primary&&mirror)chosen=chooseWrapper(primary,mirror);
     else chosen=primary||mirror;
     if(chosen){
       if(chosen===mirror&&storageInfo.indexedDB){try{await idbPut('state',chosen)}catch(e){}}
@@ -3052,7 +3120,8 @@ const StorageAdapter={
     return {ok:mirrorOk||idbOk,wrapper};
   },
   mirror(currentState){
-    return writeMirror(this.envelope(currentState,'copia espejo al ocultar',false));
+    const t=(currentState.sync&&currentState.sync.updatedAt)||lastSavedAt||'';
+    return writeMirror(this.envelope(currentState,'copia espejo al ocultar',false,t));
   },
   async saveSnapshot(currentState,label){
     const wrapper=this.envelope(currentState,label||'antes de un cambio importante',false);
@@ -3064,7 +3133,7 @@ const StorageAdapter={
   async loadSnapshot(){
     const local=readSnapshot();let primary=null;
     try{const w=await idbGet('snapshot');if(validWrapper(w))primary=w}catch(e){}
-    if(primary&&local)return new Date(envelopeTime(local))>new Date(envelopeTime(primary))?local:primary;
+    if(primary&&local)return chooseWrapper(primary,local);
     return primary||local;
   }
 };
@@ -3086,8 +3155,8 @@ async function loadState(){
     const savedFund=localStorage.getItem(LS_SELECTED_FUND);
     if(savedFund==='all'||state.funds.includes(savedFund))selectedFund=savedFund;
   }catch(e){}
-  normalizeSelection();
-  try{lastPersistedFingerprint=stateFingerprint(state)}catch(e){}
+  normalizeSelection();stateLoaded=true;
+  try{lastPersistedFingerprint=localStateFingerprint(state)}catch(e){}
   if(navigator.storage&&navigator.storage.persist){
     /* Sin await: pedir persistencia no debe retrasar ni bloquear la interfaz. */
     navigator.storage.persist().then(v=>{storageInfo.persisted=v}).catch(()=>{storageInfo.persisted=false});
@@ -3100,8 +3169,10 @@ function updateSavedStatus(message){
   const notice=$('storageNotice');if(notice&&activeSection==='settings')renderStorageNotice();
 }
 let lastPersistedFingerprint='';
+let stateLoaded=false;
 async function persistNow(reason){
-  let fp='';try{fp=stateFingerprint(state)}catch(e){}
+  if(!stateLoaded)return false;
+  let fp='';try{fp=localStateFingerprint(state)}catch(e){}
   if(fp&&fp===lastPersistedFingerprint)return true; /* sin cambios reales: no guardar ni avisar */
   const result=await StorageAdapter.save(state,reason);
   if(result.ok&&fp)lastPersistedFingerprint=fp;
@@ -3959,7 +4030,7 @@ function renderSettings(){
   $('manageCategories').innerHTML=manageListHTML('category',orderedCategories(),'Nueva categoría');
   $('manageSources').innerHTML=manageListHTML('source',state.sources,'Nueva fuente');
   $('demoSettings').innerHTML=state.meta.demo?'<button class="btn" type="button" data-action="remove-demo">Quitar datos de demostración</button>':'';
-  renderStorageNotice();syncThemeUI();syncPrivacyUI();renderDuplicatesSummary();
+  renderStorageNotice();syncThemeUI();syncPrivacyUI();renderDuplicatesSummary();refreshRecoveryLocal(false).catch(()=>{});
 }
 /* Widget: mismos cálculos que las tarjetas de Inicio (balanceForFund y
    monthStats), siempre sobre el mes en curso y sin tocar el estado.
@@ -3985,7 +4056,7 @@ function renderWidget(){
   }
   const key=currentMonthKey();
   const stats=monthStats(key,'all');
-  const total=round2(shown.reduce((sum,f)=>sum+balanceForFund(f),0));
+  const total=round2(shown.reduce((sum,f)=>sum+balanceForFund(f),0));const fundTotalAbs=shown.reduce((sum,f)=>sum+Math.abs(balanceForFund(f)),0);
   const monthName=monthLabel(key);
   const shortMonth=monthName.split(' ')[0];
   box.innerHTML=
@@ -3993,7 +4064,7 @@ function renderWidget(){
     +'<div class="w-total"><span class="w-total-label">Saldo Mateo + Familia</span><span class="w-total-value">'+money(total)+'</span></div>'
     +'<div class="w-funds">'+shown.map(fund=>{
         const delta=monthStats(key,fund).netChange;
-        return '<div class="w-fund" style="--fund-accent:'+fundColor(fund)+';--fund-progress:'+fundProgress.toFixed(1)+'%">'
+        const fundProgress=fundTotalAbs>0?Math.min(100,Math.abs(balanceForFund(fund))/fundTotalAbs*100):0;return '<div class="w-fund" style="--fund-accent:'+fundColor(fund)+';--fund-progress:'+fundProgress.toFixed(1)+'%">'
           +'<span class="w-fund-name"><span class="w-dot" aria-hidden="true"></span>'+esc(fund)+'</span>'
           +'<span class="w-balance">'+money(balanceForFund(fund))+'</span>'
           +'<span class="w-delta"><span class="'+(delta>=0?'positive':'negative')+'">'+signedMoney(delta)+'</span> este mes</span>'
@@ -4098,7 +4169,18 @@ function confirmAction({title,message,confirmText='Confirmar',danger=false,extra
   $('confirmActions').innerHTML='<button class="btn ghost" type="button" data-close="confirmModal">Cancelar</button>'+
     (extraText?'<button class="btn" type="button" id="confirmExtra">'+esc(extraText)+'</button>':'')+
     '<button class="btn '+(danger?'danger':'primary')+'" type="button" id="confirmYes">'+esc(confirmText)+'</button>';
-  $('confirmYes').onclick=async()=>{closeModal('confirmModal');if(confirmCallback)await confirmCallback()};
+  const yes=$('confirmYes');
+  if(danger){
+    yes.classList.add('hold-confirm');yes.textContent='Mantén pulsado: '+confirmText;yes.title='Mantén pulsado para confirmar';
+    let holdTimer=null,holdStart=0,holdFrame=null;
+    const cancelHold=()=>{clearTimeout(holdTimer);cancelAnimationFrame(holdFrame);yes.style.setProperty('--hold','0%')};
+    const tick=()=>{const pct=Math.min(100,(Date.now()-holdStart)/9);yes.style.setProperty('--hold',pct+'%');if(pct<100)holdFrame=requestAnimationFrame(tick)};
+    const startHold=e=>{if(e.type==='keydown'&&(e.key!=='Enter'&&e.key!==' '))return;e.preventDefault();holdStart=Date.now();tick();holdTimer=setTimeout(async()=>{cancelHold();yes.classList.add('morph-ok');closeModal('confirmModal');if(confirmCallback)await confirmCallback()},900)};
+    yes.addEventListener('pointerdown',startHold);yes.addEventListener('pointerup',cancelHold);yes.addEventListener('pointerleave',cancelHold);yes.addEventListener('pointercancel',cancelHold);
+    yes.addEventListener('keydown',startHold);yes.addEventListener('keyup',cancelHold);
+  }else{
+    yes.onclick=async()=>{yes.classList.add('morph-ok');closeModal('confirmModal');if(confirmCallback)await confirmCallback()};
+  }
   if(extraText&&onExtra)$('confirmExtra').onclick=()=>onExtra();
   openModal('confirmModal');
 }
@@ -4625,8 +4707,9 @@ async function restoreSnapshot(){
   undo.label='antes de restaurar la copia previa';
   try{localStorage.setItem(LS_SNAPSHOT,JSON.stringify(undo))}catch(e){}
   try{await idbPut('snapshot',undo)}catch(e){}
-  normalizeSelection();
-  await persistNow('restaurar copia previa');renderAll({settings:true});toast('Copia previa restaurada.');
+  normalizeSelection();writeDriveMeta({syncPaused:true});
+  driveSuppressChange=true;try{await persistNow('restaurar copia previa')}finally{driveSuppressChange=false}
+  renderAll({settings:true});renderDriveStatus();toast('Copia previa restaurada. Sincronización pausada: revisa los datos antes de sincronizar.');
 }
 function renameItem(kind,oldValue,newValue){
   const next=cleanName(newValue);
@@ -4906,7 +4989,7 @@ function driveLastSyncText(){
   return meta.lastSyncAt?('Última sincronización: '+formatDateTime(meta.lastSyncAt)+'.'):'Todavía no se ha sincronizado.';
 }
 function driveHasPendingChanges(){
-  const meta=readDriveMeta();
+  const meta=readDriveMeta();if(meta.syncPaused)return false;
   if(!meta.connected||!meta.baseFingerprint)return false;
   try{return stateFingerprint(state)!==meta.baseFingerprint}catch(e){return false}
 }
@@ -4919,7 +5002,8 @@ function renderDriveStatus(){
   /* Estado claro siempre: sincronizado, cambios pendientes o
      reconectar Google. Una sesión caducada nunca se disfraza de
      sincronizado. */
-  if(meta.connected&&!driveBusy&&kind!=='error'){
+  if(meta.syncPaused&&!driveBusy){kind='warn';title='Sincronización pausada por recuperación';text='Tus datos locales no se subirán solos. Revisa que están completos y pulsa «Sincronizar ahora» solo cuando quieras hacer la sincronización segura.'}
+  else if(meta.connected&&!driveBusy&&kind!=='error'){
     if(!driveAccessToken&&kind!=='busy'){
       kind='warn';title='Reconectar Google';
       text=(pending?'Tienes cambios en este dispositivo sin sincronizar. ':'')
@@ -4942,7 +5026,7 @@ function renderDriveStatus(){
   connect.textContent=meta.connected?'Reconectar con Google':'Conectar con Google';
   /* «Sincronizar ahora» siempre visible si ya conectaste alguna vez:
      fuerza bajada y subida, renovando la sesión si hace falta. */
-  sync.hidden=!driveAccessToken&&!meta.connected;
+  sync.hidden=!driveAccessToken&&!meta.connected;sync.textContent=meta.syncPaused?'Sincronizar ahora (seguro)':'Sincronizar ahora';
   disconnect.hidden=!driveAccessToken&&!meta.connected;
   [connect,sync,disconnect].forEach(btn=>{btn.disabled=driveBusy});
   const pill=$('drivePill');
@@ -5050,6 +5134,7 @@ function friendlyDriveError(error){
   const code=String(error&&error.driveCode||'');
   const message=String(error&&error.message||'');
   const haystack=(code+' '+message).toLowerCase();
+  if(code==='catastrophe')return message;
   if(code==='demo')return 'Estás viendo datos de demostración y no se suben a Drive. Quita la demostración en Ajustes y vuelve a sincronizar; tus movimientos reales se conservan.';
   if(haystack.includes('service_disabled')||haystack.includes('accessnotconfigured')
     ||haystack.includes('drive api has not been used')||haystack.includes('api has not been used')){
@@ -5160,7 +5245,7 @@ function saveDriveBaseline(file,fingerprint){
     baseRemoteModifiedTime:file.modifiedTime||'',
     baseRemoteHeadRevisionId:file.headRevisionId||'',
     lastSyncAt:new Date().toISOString(),
-    lastRemoteRevision:Math.max(0,Math.floor(num(state.sync&&state.sync.revision)))});
+    lastRemoteRevision:Math.max(0,Math.floor(num(state.sync&&state.sync.revision))),fingerprintVersion:2,syncPaused:false});
 }
 async function remoteUnchangedSince(file){
   const current=await driveFileMetadata(file.id);
@@ -5183,6 +5268,7 @@ async function syncDriveOnce(interactive,reason){
   const files=await searchDriveFiles();
   if(!files.length){
     if(state.meta.demo)throw driveError('Datos de demostración.','demo');
+    if(!stateHasRealData(state)){setDriveStatus('warn','No hay copia en esta cuenta de Google','Este dispositivo está vacío y no se ha creado ni subido ninguna copia. Comprueba que es la cuenta correcta o usa Recuperar datos.');return 'done'}
     if(stateFingerprint(state)!==startLocalFingerprint)return 'rerun';
     const uploaded=await uploadDriveState(null);
     saveDriveBaseline(uploaded.file,uploaded.fingerprint);
@@ -5193,34 +5279,7 @@ async function syncDriveOnce(interactive,reason){
   const primary=files[0],extras=files.slice(1);
   const meta=readDriveMeta();
   const localFingerprint=startLocalFingerprint;
-  /* Atajo seguro: si Drive no cambió desde la última sincronización
-     (misma fecha/revisión de archivo) y este dispositivo tampoco,
-     no hace falta descargar nada; si solo cambió este dispositivo,
-     se sube directamente. */
-  /* «Sincronizar ahora» y conectar fuerzan descarga y reconciliación
-     completas, sin atajo por metadatos. */
-  if(reason!=='manual'&&reason!=='connect'
-    &&!extras.length&&meta.fileId===primary.id&&meta.baseFingerprint
-    &&meta.baseRemoteModifiedTime&&meta.baseRemoteModifiedTime===primary.modifiedTime
-    &&(!meta.baseRemoteHeadRevisionId||!primary.headRevisionId
-      ||meta.baseRemoteHeadRevisionId===primary.headRevisionId)){
-    if(localFingerprint===meta.baseFingerprint){
-      writeDriveMeta({connected:true,lastSyncAt:new Date().toISOString()});
-      driveOkStatus();
-      return 'done';
-    }
-    if(stateHasRealData(state)){
-      if(state.meta.demo)throw driveError('Datos de demostración.','demo');
-      if(stateFingerprint(state)!==startLocalFingerprint)return 'rerun';
-      const uploaded=await uploadDriveState(primary.id);
-      saveDriveBaseline(uploaded.file,uploaded.fingerprint);
-      driveOkStatus();
-      if(interactive)toast('Sincronizado con Google Drive.');
-      return 'done';
-    }
-    /* Dispositivo vacío con copia en Drive: se descarga abajo, nunca
-       se sobrescribe la copia con un estado vacío. */
-  }
+  /* Sin atajos: toda subida descarga y compara primero Drive. */
   let remoteState=await downloadDriveState(primary);
   const warnings=[];
   for(const extra of extras){
@@ -5236,9 +5295,12 @@ async function syncDriveOnce(interactive,reason){
   if(stateFingerprint(state)!==startLocalFingerprint)return 'rerun';
   const remoteFingerprint=stateFingerprint(remoteState);
   const baseFingerprint=(!extras.length&&meta.fileId===primary.id)?meta.baseFingerprint:'';
+  const uploadBlocked=uploadCatastrophe(state,remoteState);
+  const adoptBlocked=uploadCatastrophe(remoteState,state);
   const decision=driveReconcileDecision({
     localFingerprint,remoteFingerprint,baseFingerprint,
-    localHasReal:stateHasRealData(state),remoteHasReal:stateHasRealData(remoteState)
+    localHasReal:stateHasRealData(state),remoteHasReal:stateHasRealData(remoteState),
+    uploadBlocked:!!uploadBlocked,adoptBlocked:!!adoptBlocked
   });
   if(decision==='same'){
     saveDriveBaseline(primary,localFingerprint);
@@ -5262,6 +5324,7 @@ async function syncDriveOnce(interactive,reason){
     return 'done';
   }
   if(decision==='upload-local'){
+    if(uploadBlocked)throw driveError(uploadBlocked,'catastrophe');
     if(state.meta.demo)throw driveError('Datos de demostración.','demo');
     if(!(await remoteUnchangedSince(primary)))return 'rerun';
     if(stateFingerprint(state)!==startLocalFingerprint)return 'rerun';
@@ -5273,6 +5336,8 @@ async function syncDriveOnce(interactive,reason){
   }
   /* merge / merge-conflict: unión por contenido, sin duplicar ni resucitar borrados. */
   const merged=mergeDriveStates(state,remoteState);
+  const mergedBlocked=uploadCatastrophe(merged.state,remoteState);
+  if(mergedBlocked)throw driveError(mergedBlocked,'catastrophe');
   if(merged.state.meta.demo)throw driveError('Datos de demostración.','demo');
   await saveSnapshot('antes de combinar con Google Drive');
   if(stateFingerprint(state)!==startLocalFingerprint)return 'rerun';
@@ -5331,6 +5396,8 @@ async function syncDrive(options){
       setDriveStatus('warn','Reconectar Google',
         (driveHasPendingChanges()?'Tienes cambios sin sincronizar. ':'')
         +friendlyDriveError(error)+' '+driveLastSyncText());
+    }else if(code==='catastrophe'){
+      setDriveStatus('warn','Subida bloqueada por seguridad',friendlyDriveError(error));
     }else if(code==='demo'){
       setDriveStatus('warn','Demostración no sincronizada',friendlyDriveError(error));
     }else{
@@ -5342,6 +5409,7 @@ async function syncDrive(options){
   }
 }
 function scheduleDriveSync(delay){
+  if(readDriveMeta().syncPaused)return;
   clearTimeout(driveSyncTimer);
   driveSyncTimer=setTimeout(()=>{
     if(!readDriveMeta().connected)return;
@@ -5363,10 +5431,128 @@ function disconnectDrive(){
     try{google.accounts.oauth2.revoke(token,()=>{})}catch(error){}
   }
 }
+
+/* ===== Recuperación de solo lectura =====
+   Buscar copias nunca llama a syncDrive ni sube el estado local.
+   Restaurar/combinar pausa la sincronización hasta una acción manual. */
+let recoveryLocalCandidates=[];let recoveryDriveCandidates=[];let recoveryBusy=false;let recoveryLocalSignature='';
+function setRecoveryStatus(kind,title,text){const box=$('recoveryStatus');if(!box)return;box.dataset.state=kind;$('recoveryStatusTitle').textContent=title;$('recoveryStatusText').textContent=text}
+function morphButton(btn){if(!btn)return;btn.classList.add('morph-ok');setTimeout(()=>btn.classList.remove('morph-ok'),1400)}
+function recoveryCandidate(id,title,date,size,candidateState,source){
+  const st=normalizeInternal(clone(candidateState));
+  return {id,title,date:date||'',size:num(size)||0,state:st,source,counts:stateCounts(st),score:completenessScore(st)};
+}
+function recoveryCountsText(c){const n=(v,a,b)=>v+' '+(v===1?a:b);return n(c.movements,'movimiento','movimientos')+' · '+n(c.funds,'fondo','fondos')+' · '+n(c.goals,'objetivo','objetivos')+' · '+n(c.budgets,'presupuesto','presupuestos')+' · '+n(c.tombstones,'marca de borrado','marcas de borrado')}
+function allRecoveryCandidates(){return recoveryDriveCandidates.concat(recoveryLocalCandidates)}
+function renderRecoveryCandidates(){
+  const list=$('recoveryList');if(!list)return;
+  const all=allRecoveryCandidates();
+  if(!all.length){list.innerHTML='<p class="hint">Todavía no se han buscado copias.</p>';return}
+  const best=all.slice().sort((a,b)=>b.counts.movements-a.counts.movements||b.score-a.score)[0];
+  list.innerHTML=all.map((c,i)=>{
+    const isBest=c===best&&c.counts.movements>0;
+    return '<article class="recovery-card'+(isBest?' best':'')+'"><h3>'+esc(c.title)+(isBest?' · copia más completa':'')+'</h3>'
+      +'<div class="recovery-counts">'+esc(recoveryCountsText(c.counts))+'<br>'
+      +(c.date?'Fecha: '+esc(formatDateTime(c.date))+' · ':'')+(c.size?'Tamaño: '+Math.max(1,Math.round(c.size/1024))+' KB · ':'')+esc(c.source)+'</div>'
+      +'<div class="drive-actions"><button class="btn" type="button" data-recovery-export="'+i+'">Exportar JSON</button>'
+      +'<button class="btn primary" type="button" data-recovery-merge="'+i+'">Combinar con lo actual</button>'
+      +'<button class="btn" type="button" data-recovery-restore="'+i+'">Restaurar esta copia</button></div></article>';
+  }).join('');
+}
+async function refreshRecoveryLocal(force){
+  const snapshot=await loadSnapshot();
+  const signature=stateCounts(state).movements+'|'+(snapshot?envelopeTime(snapshot)+'|'+stateCounts(snapshot.state).movements:'none');
+  if(!force&&signature===recoveryLocalSignature)return;
+  recoveryLocalSignature=signature;
+  recoveryLocalCandidates=[recoveryCandidate('local-current','Este dispositivo ahora',lastSavedAt,JSON.stringify(exportData(state)).length,state,'Copia local actual')];
+  if(snapshot)recoveryLocalCandidates.push(recoveryCandidate('local-snapshot','Copia previa local · '+(snapshot.label||'copia previa'),envelopeTime(snapshot),JSON.stringify(snapshot).length,snapshot.state,'Guardada en este dispositivo'));
+  renderRecoveryCandidates();
+}
+function downloadStateJSON(candidateState,filename){
+  const blob=new Blob([JSON.stringify(exportData(candidateState),null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);
+}
+function recoveryMergeStates(current,candidate){
+  const a=clone(current),b=clone(candidate);
+  /* En recuperación explícita, marcas antiguas no deben borrar lo recuperado. */
+  a.tombstones=(a.tombstones||[]).filter(t=>t.kind!=='movement'&&t.kind!=='goal');
+  b.tombstones=(b.tombstones||[]).filter(t=>t.kind!=='movement'&&t.kind!=='goal');
+  const merged=mergeDriveStates(a,b);
+  merged.state.tombstones=(merged.state.tombstones||[]).filter(t=>t.kind!=='movement'&&t.kind!=='goal');
+  return merged;
+}
+async function applyRecoveryCandidate(candidate,mode,btn){
+  if(!candidate)return;
+  confirmAction({title:mode==='restore'?'Restaurar copia':'Combinar copia',
+    message:(mode==='restore'?'Se restaurará «':'Se combinará «')+candidate.title+'» ('+recoveryCountsText(candidate.counts)+'). Antes se guarda tu estado actual como copia previa. No se subirá nada a Drive: la sincronización quedará pausada hasta que pulses «Sincronizar ahora (seguro)».',
+    confirmText:mode==='restore'?'Restaurar':'Combinar',
+    onConfirm:async()=>{
+      await saveSnapshot('antes de recuperar datos');
+      writeDriveMeta({syncPaused:true});
+      driveSuppressChange=true;
+      try{
+        state=preserveRevision(mode==='restore'?normalizeInternal(clone(candidate.state)):recoveryMergeStates(state,candidate.state).state);
+        state.meta.demo=false;normalizeSelection();
+        await persistNow('recuperación de datos');
+      }finally{driveSuppressChange=false}
+      recoveryLocalSignature='';await refreshRecoveryLocal(true);
+      renderAll({settings:true});renderDriveStatus();morphButton(btn);
+      setRecoveryStatus('ok','Datos recuperados en este dispositivo','Ahora tienes '+stateCounts(state).movements+' movimientos aquí. Exporta un JSON si quieres y, solo cuando lo veas completo, pulsa «Sincronizar ahora (seguro)». Después repite en el otro dispositivo.');
+      toast('Recuperado en este dispositivo. Sincronización pausada.');
+    }});
+}
+async function downloadDriveRevision(file,revision){
+  const result=await driveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(file.id)+'/revisions/'+encodeURIComponent(revision.id)+'?alt=media',{method:'GET'});
+  if(result.text.length>LIMITS.importBytes)throw driveError('Revisión demasiado grande.','too_large');
+  try{return parseBackup(JSON.parse(result.text.trim())).state}catch(e){throw driveError('Revisión no válida.','invalid_file')}
+}
+async function searchRecoveryDrive(btn){
+  if(recoveryBusy)return;recoveryBusy=true;
+  writeDriveMeta({syncPaused:true});clearTimeout(driveSyncTimer);renderDriveStatus();
+  setRecoveryStatus('busy','Buscando copias sin subir nada','Conectando con Google en solo lectura y revisando la copia actual y sus revisiones…');
+  $('recoveryList').innerHTML='<div class="skeleton" aria-label="Cargando copias"><span></span><span></span><span></span></div>';
+  const errors=[];
+  try{
+    await ensureDriveToken(true);
+    const files=await searchDriveFiles();
+    if(!files.length)throw driveError('No se encontró mi-dinero-backup.json en la carpeta privada de esta cuenta. Comprueba que es la cuenta de Google correcta.','not_found');
+    recoveryDriveCandidates=[];
+    for(const file of files){
+      try{
+        const current=await downloadDriveState(file);
+        recoveryDriveCandidates.push(recoveryCandidate('drive-current-'+file.id,'Drive · copia actual',file.modifiedTime,file.size,current,'Archivo privado mi-dinero-backup.json'));
+      }catch(e){errors.push('Copia actual: '+friendlyDriveError(e))}
+      try{
+        const fields='revisions(id,modifiedTime,size,keepForever)';
+        const result=await driveFetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(file.id)+'/revisions?fields='+encodeURIComponent(fields)+'&pageSize=100',{method:'GET'});
+        const revisions=((result.json&&result.json.revisions)||[]).filter(r=>r&&validDriveFileId(r.id))
+          .sort((a,b)=>String(b.modifiedTime||'').localeCompare(String(a.modifiedTime||'')));
+        const shown=revisions.slice(0,50);
+        for(const revision of shown){
+          if(revision.id===file.headRevisionId)continue;
+          try{
+            const revState=await downloadDriveRevision(file,revision);
+            recoveryDriveCandidates.push(recoveryCandidate('drive-rev-'+revision.id,'Drive · revisión anterior',revision.modifiedTime,revision.size,revState,'Revisión guardada por Google Drive'));
+          }catch(e){errors.push('Revisión '+(revision.modifiedTime?formatDateTime(revision.modifiedTime):revision.id)+': '+friendlyDriveError(e))}
+        }
+        if(revisions.length>shown.length)errors.push('Hay '+revisions.length+' revisiones; se han revisado las 50 más recientes.');
+      }catch(e){errors.push('Revisiones de Drive: '+friendlyDriveError(e)+' (error exacto: '+cleanText(e.message||e.driveCode||'desconocido',240)+')')}
+    }
+    await refreshRecoveryLocal(true);
+    const best=allRecoveryCandidates().slice().sort((a,b)=>b.counts.movements-a.counts.movements||b.score-a.score)[0];
+    setRecoveryStatus(errors.length?'warn':'ok','Copias encontradas sin subir nada',
+      'La más completa tiene '+(best?best.counts.movements:0)+' movimientos. Exporta esa copia o pulsa «Combinar con lo actual».'+(errors.length?' Avisos: '+errors.join(' '):''));
+    morphButton(btn);
+  }catch(error){
+    await refreshRecoveryLocal(true).catch(()=>{});
+    setRecoveryStatus('error','No se pudieron buscar copias en Drive',friendlyDriveError(error)+' Error exacto: '+cleanText(error.message||error.driveCode||'desconocido',240)+'. Las copias locales siguen disponibles abajo.');
+  }finally{recoveryBusy=false;renderRecoveryCandidates();renderDriveStatus()}
+}
+
 function initDriveSync(){
   driveInitialStatus();
   if(document.documentElement.dataset.hatchView==='widget')return;
-  if(readDriveMeta().connected){
+  if(readDriveMeta().connected&&!readDriveMeta().syncPaused){
     setDriveStatus('busy','Comprobando tu sesión de Google','Buscando tu copia privada de Drive…');
     setTimeout(()=>syncDrive({interactive:false,reason:'open'}),350);
   }
@@ -5386,7 +5572,7 @@ document.addEventListener('mi-dinero:changed',()=>{
 let lastDriveForegroundCheck=0;
 function driveForegroundCheck(){
   if(document.documentElement.dataset.hatchView==='widget')return;
-  if(!readDriveMeta().connected||driveBusy)return;
+  if(!readDriveMeta().connected||readDriveMeta().syncPaused||driveBusy)return;
   const now=Date.now();
   if(now-lastDriveForegroundCheck<60000)return;
   lastDriveForegroundCheck=now;
@@ -5399,7 +5585,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)driveForegroundCheck()});
 /* Sin listener de focus: cerrar la ventana de Google devuelve el foco
    y eso re-disparaba otra sincronización en cadena. */
 window.addEventListener('online',()=>{
-  if(readDriveMeta().connected)scheduleDriveSync(600);
+  if(readDriveMeta().connected&&!readDriveMeta().syncPaused)scheduleDriveSync(600);
 });
 
 function bindEvents(){
@@ -5457,7 +5643,7 @@ function bindEvents(){
       return;
     }
     const themeChoice=e.target.closest('[data-theme-choice]');
-    if(themeChoice){applyTheme(themeChoice.dataset.themeChoice,true);toast('Apariencia '+THEMES[currentTheme()].label+' guardada en este dispositivo.');return}
+    if(themeChoice){const change=()=>applyTheme(themeChoice.dataset.themeChoice,true);if(document.startViewTransition&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(change);else change();toast('Apariencia '+THEMES[currentTheme()].label+' guardada en este dispositivo.');return}
     const saveBudget=e.target.closest('[data-save-budget]');
     if(saveBudget){
       const cat=saveBudget.dataset.saveBudget;const input=$$('.budget-limit-input').find(x=>x.dataset.category===cat);
@@ -5602,6 +5788,22 @@ function bindEvents(){
   });
   document.addEventListener('input',e=>{
     if(e.target.matches('.opening-input,.budget-limit-input,.goal-contribution-input'))e.target.dataset.dirty='1';
+    const input=e.target;
+    if(input.matches('#movAmount,#goalTarget,#budgetLimit,.money-input')){
+      const raw=String(input.value||'').trim();const value=moneyInputValue(raw);
+      const allowZero=input.matches('.opening-input,#goalSaved,#newFundOpening');
+      const valid=raw!==''&&Number.isFinite(value)&&(allowZero?value>=0:value>0);
+      input.classList.toggle('live-valid',valid);input.classList.toggle('live-invalid',raw!==''&&!valid);
+      input.setAttribute('aria-invalid',raw!==''&&!valid?'true':'false');
+      if(input.id==='movAmount'){const fb=$('movAmountFeedback');fb.textContent=!raw?'':valid?'Importe válido ✓':'Escribe un importe mayor que cero.';fb.className='live-feedback '+(valid?'good':'bad')}
+    }
+    if(input.id==='goalName'){const valid=!!cleanText(input.value,LIMITS.goalName);input.classList.toggle('live-valid',valid);input.classList.toggle('live-invalid',!!input.value&&!valid)}
+  });
+  document.addEventListener('change',e=>{
+    if(!e.target.matches('[data-dup-group]'))return;
+    const selected=$$('[data-dup-group]:checked').length;
+    const summary=$('duplicatesModalSummary');
+    if(summary)summary.innerHTML='<span class="pill" style="display:inline-block;transform:rotate(-1deg) translateY(2px);box-shadow:4px 4px 0 color-mix(in srgb,var(--accent) 35%,transparent)"><strong>'+selected+'</strong> grupo'+(selected===1?'':'s')+' seleccionado'+(selected===1?'':'s')+'</span>';
   });
   document.addEventListener('submit',async e=>{
     if(e.target.id==='addFundForm'){e.preventDefault();await addFundFromForm();return}
@@ -5612,7 +5814,7 @@ function bindEvents(){
   $('nextMonth').onclick=()=>{selectedMonth=addMonthsToKey(selectedMonth,1);renderAll()};
   $('todosBtn').onclick=()=>selectFund('all');
   $('movementFundNote').onclick=()=>{if(selectedFund!=='all')selectFund('all')};
-  $('themeBtn').onclick=()=>{const next=THEMES[currentTheme()].next;applyTheme(next,true);toast('Apariencia '+THEMES[next].label+' guardada en este dispositivo.')};
+  $('themeBtn').onclick=()=>{const next=THEMES[currentTheme()].next;const change=()=>applyTheme(next,true);if(document.startViewTransition&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(change);else change();toast('Apariencia '+THEMES[next].label+' guardada en este dispositivo.')};
   $('privacyBtn').onclick=()=>setPrivacy(!document.body.classList.contains('privacy-on'));
   $('privacySwitch').onchange=e=>setPrivacy(e.target.checked);
   const openAdd=()=>openMovementEditor(null,'expense');
@@ -5691,9 +5893,18 @@ function bindEvents(){
     if(meta.connected&&!driveAccessToken){driveAuthBlockedUntil=0;syncDrive({interactive:true,reason:'manual'})}
     else setSection('settings');
   };
-  $('driveConnectBtn').onclick=()=>{driveAuthBlockedUntil=0;syncDrive({interactive:true,reason:'connect'})};
-  $('driveSyncBtn').onclick=()=>{driveAuthBlockedUntil=0;syncDrive({interactive:true,reason:'manual'})};
+  $('driveConnectBtn').onclick=()=>{driveAuthBlockedUntil=0;if(readDriveMeta().syncPaused){setSection('settings');toast('Sincronización pausada. Usa Recuperar datos o «Sincronizar ahora (seguro)».');return}syncDrive({interactive:true,reason:'connect'})};
+  $('driveSyncBtn').onclick=()=>{driveAuthBlockedUntil=0;writeDriveMeta({syncPaused:false});syncDrive({interactive:true,reason:'manual'})};
   $('driveDisconnectBtn').onclick=disconnectDrive;
+  $('recoveryDriveBtn').onclick=e=>searchRecoveryDrive(e.currentTarget);
+  $('recoveryLocalBtn').onclick=async e=>{await refreshRecoveryLocal(true);setRecoveryStatus('ok','Copias locales','Estas copias ya están en este dispositivo. Buscar en Drive no sube nada.');morphButton(e.currentTarget)};
+  $('recoveryList').addEventListener('click',e=>{
+    const exp=e.target.closest('[data-recovery-export]'),mer=e.target.closest('[data-recovery-merge]'),res=e.target.closest('[data-recovery-restore]');
+    const all=allRecoveryCandidates();
+    if(exp){const c=all[Number(exp.dataset.recoveryExport)];if(c){downloadStateJSON(c.state,'mi-dinero-recuperacion-'+todayISO()+'.json');morphButton(exp);toast('Copia exportada. Guárdala fuera del navegador.')}return}
+    if(mer)applyRecoveryCandidate(all[Number(mer.dataset.recoveryMerge)],'merge',mer);
+    if(res)applyRecoveryCandidate(all[Number(res.dataset.recoveryRestore)],'restore',res);
+  });
   $('pdfBtn').onclick=downloadMonthlyPDF;
   $('pdfTopBtn').onclick=downloadMonthlyPDF;
   $('exportBtn').onclick=exportJSON;
@@ -5737,8 +5948,8 @@ function bindEvents(){
   });
   document.addEventListener('visibilitychange',()=>{
     if(document.visibilityState==='hidden'){
-      StorageAdapter.mirror(state);
-      if(readDriveMeta().connected&&driveAccessToken&&driveHasPendingChanges())scheduleDriveSync(0);
+      if(stateLoaded)StorageAdapter.mirror(state);
+      if(readDriveMeta().connected&&!readDriveMeta().syncPaused&&driveAccessToken&&driveHasPendingChanges())scheduleDriveSync(0);
     }
   });
 }
